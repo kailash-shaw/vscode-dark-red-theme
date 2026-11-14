@@ -1,0 +1,9 @@
+/* ── Kali Dynamic Settings Override (auto-generated, do not edit) ── */
+:root {
+  --kali-accent: #ff828f;
+  --kali-spark-color: #ff828f;
+  --kali-tab-anim: kali-tab-maximize;
+  --kali-list-anim: kali-list-flip-in;
+  --kali-folder-anim: kali-folder-pop;
+  --kali-accordion-anim: kali-accordion-open-glow;
+}

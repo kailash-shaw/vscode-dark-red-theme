@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Kali Theme - Full Animation Suite (User Perspective View)</title>
+		<style>
+			:root {
+				--bg-dark: #121316;
+				--bg-editor: #16181d;
+				--bg-sidebar: #191a1f;
+				--border-color: #2b1f24;
+				--accent-red: #ec275f;
+				--accent-bright: #ff3366;
+				--accent-glow: rgba(236, 39, 95, 0.6);
+				--accent-glow-strong: rgba(255, 51, 102, 0.9);
+				--text-main: #cccccc;
+				--text-muted: #888888;
+				--code-keyword: #ec275f;
+				--code-function: #ff5887;
+				--code-string: #f6f3a1;
+				--code-comment: #7d4455;
+				--code-number: #a27ef5;
+				--code-variable: #ffcdd2;
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			body {
+				background-color: var(--bg-dark);
+				color: var(--text-main);
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				overflow-x: hidden;
+				min-height: 100vh;
+				position: relative;
+			}
+
+			/* Background Cyber Rain Canvas */
+			#matrix-canvas {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100vw;
+				height: 100vh;
+				pointer-events: none;
+				z-index: 0;
+				opacity: 0.18;
+				transition: opacity 0.5s ease;
+			}
+
+			/* Spark Particle Canvas */
+			#particle-canvas {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100vw;
+				height: 100vh;
+				pointer-events: none;
+				z-index: 99;
+			}
+
+			/* Container */
+			.container {
+				position: relative;
+				z-index: 10;
+				max-width: 1100px;
+				margin: 0 auto;
+				padding: 28px 20px 60px;
+			}
+
+			/* Header */
+			.header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding-bottom: 24px;
+				border-bottom: 1px solid var(--border-color);
+				margin-bottom: 24px;
+				flex-wrap: wrap;
+				gap: 16px;
+			}
+
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+			}
+
+			.brand-icon {
+				width: 44px;
+				height: 44px;
+				border-radius: 10px;
+				background: linear-gradient(135deg, #be1100, #ec275f);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				box-shadow: 0 0 16px var(--accent-glow);
+				font-size: 24px;
+				animation: pulse-icon 3s infinite alternate ease-in-out;
+			}
+
+			@keyframes pulse-icon {
+				0% {
+					box-shadow: 0 0 10px var(--accent-glow);
+					transform: scale(1);
+				}
+
+				100% {
+					box-shadow: 0 0 24px var(--accent-glow-strong);
+					transform: scale(1.04);
+				}
+			}
+
+			.brand-text h1 {
+				font-size: 22px;
+				font-weight: 700;
+				letter-spacing: 0.5px;
+				color: #fff;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+			}
+
+			.badge-fx {
+				background: rgba(236, 39, 95, 0.2);
+				border: 1px solid var(--accent-red);
+				color: var(--accent-bright);
+				font-size: 11px;
+				padding: 2px 8px;
+				border-radius: 20px;
+				text-transform: uppercase;
+				font-weight: 600;
+				letter-spacing: 1px;
+				box-shadow: 0 0 8px rgba(236, 39, 95, 0.4);
+			}
+
+			.brand-text p {
+				font-size: 13px;
+				color: var(--text-muted);
+				margin-top: 4px;
+			}
+
+			.header-actions {
+				display: flex;
+				gap: 10px;
+			}
+
+			.btn {
+				background: #1b1e23;
+				color: #fff;
+				border: 1px solid var(--border-color);
+				padding: 8px 16px;
+				border-radius: 6px;
+				font-size: 13px;
+				font-weight: 500;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				transition: all 0.2s ease;
+				user-select: none;
+			}
+
+			.btn:hover {
+				background: #252a32;
+				border-color: var(--accent-red);
+				box-shadow: 0 0 12px var(--accent-glow);
+			}
+
+			.btn-primary {
+				background: linear-gradient(135deg, #be1100, #ec275f);
+				border: 1px solid var(--accent-bright);
+				box-shadow: 0 0 14px var(--accent-glow);
+			}
+
+			.btn-primary:hover {
+				background: linear-gradient(135deg, #d41604, #ff3366);
+				box-shadow: 0 0 20px var(--accent-glow-strong);
+				transform: translateY(-1px);
+			}
+
+			/* Live Preview Section (User Perspective Mockup) */
+			.preview-card {
+				background: var(--bg-editor);
+				border: 1px solid var(--border-color);
+				border-radius: 12px;
+				overflow: hidden;
+				box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(236, 39, 95, 0.15);
+				position: relative;
+				margin-bottom: 28px;
+				transition: box-shadow 0.3s ease;
+			}
+
+			.preview-card.neon-active {
+				box-shadow: 0 16px 50px rgba(0, 0, 0, 0.8), 0 0 32px var(--accent-glow);
+			}
+
+			.window-header {
+				background: #16181d;
+				border-bottom: 1px solid var(--border-color);
+				display: flex;
+				align-items: center;
+				padding: 10px 16px;
+				justify-content: space-between;
+			}
+
+			.window-controls {
+				display: flex;
+				gap: 8px;
+				align-items: center;
+			}
+
+			.dot {
+				width: 12px;
+				height: 12px;
+				border-radius: 50%;
+			}
+
+			.dot.red {
+				background: #ff5f56;
+			}
+
+			.dot.yellow {
+				background: #ffbd2e;
+			}
+
+			.dot.green {
+				background: #27c93f;
+			}
+
+			.tabs-bar {
+				display: flex;
+				gap: 2px;
+				margin-left: 20px;
+				flex-grow: 1;
+				overflow-x: auto;
+			}
+
+			.tab-item {
+				padding: 6px 14px;
+				font-size: 12px;
+				color: var(--text-muted);
+				background: #14161a;
+				border-radius: 4px 4px 0 0;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				border: 1px solid transparent;
+				user-select: none;
+			}
+
+			.tab-item.active {
+				color: #fff;
+				background: var(--bg-editor);
+				border-top: 1.5px solid var(--accent-bright);
+				border-bottom: 1.5px solid var(--accent-bright);
+				box-shadow: 0 -1px 4px var(--accent-glow), 0 1px 4px var(--accent-glow);
+				animation: tab-pulse 2.5s infinite alternate ease-in-out;
+				position: relative;
+			}
+
+			.tab-item.active:hover {
+				box-shadow: 0 -2px 6px var(--accent-glow-strong), 0 2px 6px var(--accent-glow-strong);
+			}
+
+			.tab-item:not(.active):hover {
+				border-top: 1px solid var(--accent-glow);
+				box-shadow: 0 -1px 3px var(--accent-glow);
+				color: #fff;
+			}
+
+			@keyframes tab-pulse {
+				0% {
+					border-top-color: var(--accent-red);
+					border-bottom-color: var(--accent-red);
+					box-shadow: 0 -1px 3px var(--accent-glow), 0 1px 3px var(--accent-glow);
+				}
+
+				100% {
+					border-top-color: var(--accent-bright);
+					border-bottom-color: var(--accent-bright);
+					box-shadow: 0 -2px 5px var(--accent-glow-strong), 0 2px 5px var(--accent-glow-strong);
+				}
+			}
+
+			.window-info {
+				font-size: 11px;
+				color: var(--accent-bright);
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				font-family: monospace;
+			}
+
+			.pulse-dot {
+				width: 8px;
+				height: 8px;
+				background: var(--accent-bright);
+				border-radius: 50%;
+				box-shadow: 0 0 8px var(--accent-bright);
+				animation: blink 1.2s infinite;
+			}
+
+			@keyframes blink {
+
+				0%,
+				100% {
+					opacity: 1;
+				}
+
+				50% {
+					opacity: 0.3;
+				}
+			}
+
+			/* Editor Mock Body */
+			.editor-body {
+				display: flex;
+				position: relative;
+				min-height: 380px;
+			}
+
+			.line-numbers {
+				padding: 16px 14px 16px 18px;
+				font-family: Consolas, "Courier New", monospace;
+				font-size: 13px;
+				line-height: 22px;
+				color: #555566;
+				text-align: right;
+				user-select: none;
+				background: #14161a;
+				border-right: 1px solid var(--border-color);
+			}
+
+			.line-number.active {
+				color: var(--accent-bright);
+				text-shadow: 0 0 6px var(--accent-glow);
+				font-weight: bold;
+			}
+
+			.code-content {
+				flex-grow: 1;
+				padding: 16px 20px;
+				font-family: Consolas, "Courier New", monospace;
+				font-size: 13px;
+				line-height: 22px;
+				position: relative;
+				outline: none;
+				overflow-x: auto;
+			}
+
+			/* Active Line Indicator */
+			.active-line-bg {
+				position: absolute;
+				left: 0;
+				right: 0;
+				height: 22px;
+				background: rgba(236, 39, 95, 0.08);
+				border-left: 3px solid var(--accent-bright);
+				box-shadow: inset 2px 0 10px rgba(255, 51, 102, 0.3);
+				pointer-events: none;
+				transition: top 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+				animation: line-pulse 2.2s infinite alternate ease-in-out;
+			}
+
+			@keyframes line-pulse {
+				0% {
+					opacity: 0.6;
+				}
+
+				100% {
+					opacity: 1;
+					box-shadow: inset 4px 0 16px rgba(255, 51, 102, 0.6);
+				}
+			}
+
+			/* Code Highlighting & Neon Glow Classes */
+			.kw {
+				color: var(--code-keyword);
+				font-weight: 600;
+			}
+
+			.fn {
+				color: var(--code-function);
+			}
+
+			.str {
+				color: var(--code-string);
+			}
+
+			.cm {
+				color: var(--code-comment);
+				font-style: italic;
+			}
+
+			.num {
+				color: var(--code-number);
+			}
+
+			.var {
+				color: var(--code-variable);
+			}
+
+			/* Neon Glow Styles when active */
+			.neon-glow .kw,
+			.neon-glow .fn {
+				animation: neon-text-glow 2.8s infinite alternate ease-in-out;
+			}
+
+			.neon-glow .str {
+				text-shadow: 0 0 6px rgba(246, 243, 161, 0.4);
+			}
+
+			@keyframes neon-text-glow {
+				0% {
+					text-shadow: 0 0 2px rgba(255, 255, 255, 0.4), 0 0 6px var(--accent-glow);
+				}
+
+				100% {
+					text-shadow: 0 0 4px rgba(255, 255, 255, 0.8), 0 0 12px var(--accent-glow-strong), 0 0 20px var(--accent-red);
+				}
+			}
+
+			/* Interactive Cursor */
+			.interactive-cursor {
+				display: inline-block;
+				width: 2px;
+				height: 16px;
+				vertical-align: middle;
+				background: var(--accent-bright);
+				margin-left: 1px;
+				border-radius: 1px;
+				box-shadow: 0 0 8px var(--accent-glow-strong);
+				animation: cursor-smooth 1.1s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+			}
+
+			@keyframes cursor-smooth {
+
+				0%,
+				20% {
+					opacity: 1;
+					transform: scaleY(1);
+					box-shadow: 0 0 6px var(--accent-glow);
+				}
+
+				50% {
+					opacity: 0.3;
+					transform: scaleY(0.9);
+				}
+
+				80%,
+				100% {
+					opacity: 1;
+					transform: scaleY(1.05);
+					box-shadow: 0 0 14px var(--accent-glow-strong);
+				}
+			}
+
+			/* Scanlines effect overlay */
+			.scanlines-overlay {
+				position: absolute;
+				top: 0;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+					linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+				background-size: 100% 3px, 6px 100%;
+				pointer-events: none;
+				opacity: 0.75;
+				z-index: 5;
+				display: block;
+			}
+
+			/* Status Bar Mock */
+			.editor-statusbar {
+				background: #14161a;
+				border-top: 1px solid var(--border-color);
+				padding: 6px 16px;
+				display: flex;
+				justify-content: space-between;
+				font-size: 11px;
+				color: var(--text-muted);
+				align-items: center;
+			}
+
+			.statusbar-item {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+			}
+
+			.statusbar-active-badge {
+				color: #fff;
+				background: var(--accent-red);
+				padding: 1px 6px;
+				border-radius: 3px;
+				box-shadow: 0 0 6px var(--accent-glow);
+			}
+
+			/* Controls Grid */
+			.controls-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+				gap: 18px;
+				margin-bottom: 30px;
+			}
+
+			.control-card {
+				background: var(--bg-sidebar);
+				border: 1px solid var(--border-color);
+				border-radius: 10px;
+				padding: 18px;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				transition: all 0.2s ease;
+			}
+
+			.control-card:hover {
+				border-color: rgba(236, 39, 95, 0.4);
+				box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+			}
+
+			.control-title {
+				font-size: 14px;
+				font-weight: 600;
+				color: #fff;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.control-desc {
+				font-size: 12px;
+				color: var(--text-muted);
+				line-height: 1.5;
+			}
+
+			/* Switch Component */
+			.switch {
+				position: relative;
+				display: inline-block;
+				width: 44px;
+				height: 24px;
+			}
+
+			.switch input {
+				opacity: 0;
+				width: 0;
+				height: 0;
+			}
+
+			.slider {
+				position: absolute;
+				cursor: pointer;
+				top: 0;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				background-color: #2b2e35;
+				transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+				border-radius: 24px;
+				border: 1px solid #3c4049;
+			}
+
+			.slider:before {
+				position: absolute;
+				content: "";
+				height: 16px;
+				width: 16px;
+				left: 3px;
+				bottom: 3px;
+				background-color: white;
+				transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+				border-radius: 50%;
+			}
+
+			input:checked+.slider {
+				background: linear-gradient(135deg, #be1100, #ec275f);
+				border-color: var(--accent-bright);
+				box-shadow: 0 0 10px var(--accent-glow);
+			}
+
+			input:checked+.slider:before {
+				transform: translateX(20px);
+			}
+
+			/* Slider Range Component */
+			.range-input {
+				width: 100%;
+				accent-color: var(--accent-bright);
+				cursor: pointer;
+			}
+
+			/* Feature Cards */
+			.features-section {
+				background: var(--bg-sidebar);
+				border: 1px solid var(--border-color);
+				border-radius: 12px;
+				padding: 24px;
+				margin-bottom: 30px;
+			}
+
+			.features-section h3 {
+				font-size: 16px;
+				color: #fff;
+				margin-bottom: 14px;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+			}
+
+			.feature-list {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+				gap: 16px;
+			}
+
+			.feature-item {
+				background: #14161a;
+				border: 1px solid var(--border-color);
+				border-radius: 8px;
+				padding: 14px;
+				display: flex;
+				gap: 12px;
+				align-items: flex-start;
+			}
+
+			.feature-icon {
+				font-size: 20px;
+				background: rgba(236, 39, 95, 0.15);
+				padding: 8px;
+				border-radius: 6px;
+				border: 1px solid rgba(236, 39, 95, 0.3);
+			}
+
+			.feature-item h4 {
+				font-size: 13px;
+				color: #fff;
+				margin-bottom: 4px;
+			}
+
+			.feature-item p {
+				font-size: 12px;
+				color: var(--text-muted);
+				line-height: 1.4;
+			}
+
+			/* Toast Notification */
+			#toast {
+				position: fixed;
+				bottom: 24px;
+				right: 24px;
+				background: #1b1e23;
+				border: 1px solid var(--accent-bright);
+				color: #fff;
+				padding: 12px 20px;
+				border-radius: 8px;
+				box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px var(--accent-glow);
+				font-size: 13px;
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				transform: translateY(100px);
+				opacity: 0;
+				transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+				z-index: 1000;
+			}
+
+			#toast.show {
+				transform: translateY(0);
+				opacity: 1;
+			}
+
+			/* Editable Demo Area */
+			.typing-playground {
+				background: #111215;
+				border: 1px dashed var(--border-color);
+				border-radius: 8px;
+				padding: 12px 16px;
+				margin-top: 14px;
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+
+			.typing-input {
+				flex-grow: 1;
+				background: transparent;
+				border: none;
+				color: #fff;
+				font-family: Consolas, monospace;
+				font-size: 13px;
+				outline: none;
+			}
+
+			.combo-badge {
+				font-size: 11px;
+				color: var(--accent-bright);
+				font-weight: bold;
+				font-family: monospace;
+				text-shadow: 0 0 6px var(--accent-glow);
+			}
+
+			/* Preset color swatch buttons */
+			.preset-btn {
+				width: 24px;
+				height: 24px;
+				border-radius: 50%;
+				border: 2px solid transparent;
+				cursor: pointer;
+				transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+				padding: 0;
+			}
+			.preset-btn:hover {
+				transform: scale(1.25);
+				border-color: #fff;
+				box-shadow: 0 0 8px rgba(255,255,255,0.4);
+			}
+			.preset-btn.selected {
+				border-color: #fff;
+				box-shadow: 0 0 10px rgba(255,255,255,0.6);
+			}
+
+			.form-select {
+				background: #111215;
+				border: 1px solid #3c4049;
+				color: #fff;
+				padding: 8px 12px;
+				border-radius: 6px;
+				font-size: 12px;
+				width: 100%;
+				outline: none;
+				cursor: pointer;
+				transition: border-color 0.2s, box-shadow 0.2s;
+			}
+			.form-select:focus {
+				border-color: var(--accent-bright);
+				box-shadow: 0 0 8px var(--accent-glow);
+			}
+			.form-select option {
+				background: #191a1f;
+				color: #fff;
+			}
+
+			/* Live File Open / Tab Switch Preview Keyframes */
+			@keyframes macos-file-open {
+				0%   { opacity: 0.85; transform: scale(0.99) translateY(2px); }
+				100% { opacity: 1;    transform: scale(1) translateY(0); }
+			}
+
+			/* Live Tab Preview Keyframes */
+			@keyframes macos-tab-zoom {
+				0%   { opacity: 0; transform: scaleX(0) scaleY(0.6); }
+				40%  { opacity: 1; transform: scaleX(1.08) scaleY(1.04); }
+				70%  { transform: scaleX(0.96) scaleY(0.98); }
+				100% { opacity: 1; transform: scaleX(1) scaleY(1); }
+			}
+			@keyframes tab-slide-smooth {
+				0%   { opacity: 0; transform: translateX(-32px); }
+				60%  { opacity: 1; transform: translateX(3px); }
+				100% { opacity: 1; transform: translateX(0); }
+			}
+			@keyframes tab-elastic-pop {
+				0%   { opacity: 0; transform: scale(0.3); }
+				50%  { opacity: 1; transform: scale(1.12); }
+				75%  { transform: scale(0.96); }
+				100% { opacity: 1; transform: scale(1); }
+			}
+			@keyframes tab-fade-clean {
+				0%   { opacity: 0; transform: translateY(-4px); }
+				100% { opacity: 1; transform: translateY(0); }
+			}
+
+			/* Live List Preview Keyframes */
+			@keyframes list-3d-flip {
+				0%   { opacity: 0; transform: perspective(600px) rotateX(-70deg) translateY(-8px); }
+				60%  { opacity: 1; transform: perspective(600px) rotateX(10deg) translateY(1px); }
+				100% { opacity: 1; transform: perspective(600px) rotateX(0deg) translateY(0); }
+			}
+			@keyframes list-slide-glide {
+				0%   { opacity: 0; transform: translateX(-24px); }
+				70%  { opacity: 1; transform: translateX(2px); }
+				100% { opacity: 1; transform: translateX(0); }
+			}
+			@keyframes list-pop-scale {
+				0%   { opacity: 0; transform: scale(0.8); }
+				65%  { opacity: 1; transform: scale(1.04); }
+				100% { opacity: 1; transform: scale(1); }
+			}
+			@keyframes list-fade-stagger {
+				0%   { opacity: 0; transform: translateY(-4px); }
+				100% { opacity: 1; transform: translateY(0); }
+			}
+
+			/* Live Folder Preview Keyframes */
+			@keyframes mock-folder-pop {
+				0%   { transform: scale(0.85); }
+				60%  { transform: scale(1.18); }
+				85%  { transform: scale(0.96); }
+				100% { transform: scale(1); }
+			}
+			@keyframes mock-folder-slide {
+				0%   { transform: translateX(-6px); opacity: 0.7; }
+				100% { transform: translateX(0);    opacity: 1;   }
+			}
+			@keyframes mock-folder-elastic {
+				0%   { transform: scale(0.7); }
+				50%  { transform: scale(1.28); }
+				75%  { transform: scale(0.92); }
+				100% { transform: scale(1); }
+			}
+			@keyframes mock-folder-fade {
+				0%   { opacity: 0.5; }
+				100% { opacity: 1; }
+			}
+
+			/* Live Accordion Preview Keyframes */
+			@keyframes mock-accordion-glow {
+				0%   { opacity: 0; transform: scaleY(0); }
+				60%  { opacity: 1; transform: scaleY(1.15); }
+				100% { opacity: 1; transform: scaleY(1); }
+			}
+			@keyframes mock-accordion-pulse {
+				0%   { opacity: 0; box-shadow: 0 0 0 0 transparent; }
+				50%  { opacity: 1; box-shadow: 0 0 10px 2px var(--accent-glow); }
+				100% { opacity: 1; box-shadow: 0 0 6px 1px var(--accent-glow); }
+			}
+			@keyframes mock-accordion-elastic {
+				0%   { opacity: 0; transform: scaleY(0.4); }
+				60%  { opacity: 1; transform: scaleY(1.25); }
+				85%  { transform: scaleY(0.95); }
+				100% { opacity: 1; transform: scaleY(1); }
+			}
+			@keyframes mock-accordion-fade {
+				0%   { opacity: 0; }
+				100% { opacity: 1; }
+			}
+			@keyframes mock-accordion-slide-down {
+				0%   { opacity: 0; transform: translateY(-8px); }
+				100% { opacity: 1; transform: translateY(0); }
+			}
+
+			/* Mock Explorer & Accordion Sidebar */
+			.mock-sidebar {
+				width: 220px;
+				min-width: 200px;
+				background: #14161a;
+				border-right: 1px solid var(--border-color);
+				display: flex;
+				flex-direction: column;
+				user-select: none;
+				font-size: 12px;
+				overflow-y: auto;
+			}
+			.mock-pane-header {
+				padding: 7px 10px;
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				background: #191c21;
+				color: #bbb;
+				font-weight: 700;
+				font-size: 11px;
+				letter-spacing: 0.5px;
+				text-transform: uppercase;
+				cursor: pointer;
+				border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+				transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms ease;
+				position: relative;
+			}
+			.mock-pane-header:hover {
+				transform: translateX(3px);
+				color: #fff;
+			}
+			.mock-pane-header.expanded::before {
+				content: '';
+				position: absolute;
+				left: 0;
+				top: 4px;
+				bottom: 4px;
+				width: 2px;
+				background: var(--accent-bright);
+				border-radius: 0 2px 2px 0;
+				box-shadow: 0 0 6px 1px var(--accent-glow);
+				animation: mock-accordion-glow 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+			}
+			.mock-pane-header .mock-twistie {
+				display: inline-block;
+				transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+				font-size: 10px;
+				color: #888;
+			}
+			.mock-pane-header.expanded .mock-twistie {
+				transform: rotate(90deg);
+				color: var(--accent-bright);
+			}
+			.mock-pane-body {
+				padding: 4px 0;
+			}
+			.mock-tree-row {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				padding: 4px 12px;
+				color: #ccc;
+				cursor: pointer;
+				transition: background-color 120ms ease, transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+			}
+			.mock-tree-row:hover {
+				background: rgba(255, 255, 255, 0.06);
+				color: #fff;
+				transform: translateX(3px);
+			}
+			.mock-tree-row .mock-tl-twistie {
+				font-size: 9px;
+				color: #777;
+				display: inline-block;
+				transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+				width: 12px;
+				text-align: center;
+			}
+			.mock-tree-row.folder-row.expanded .mock-tl-twistie {
+				transform: rotate(90deg);
+				color: var(--accent-bright);
+			}
+			.mock-tree-row.folder-row.expanded .mock-folder-icon {
+				display: inline-block;
+				animation: mock-folder-pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+			}
+			.mock-folder-children {
+				transition: opacity 180ms ease;
+			}
+		</style>
+	</head>
+
+	<body>
+
+		<!-- Cyber Matrix Rain Canvas Background -->
+		<canvas id="matrix-canvas"></canvas>
+
+		<!-- Interactive Keystroke Spark Explosion Canvas -->
+		<canvas id="particle-canvas"></canvas>
+
+		<div class="container">
+
+			<!-- Top Header & Brand -->
+			<header class="header">
+				<div class="brand">
+					<div class="brand-icon">⚡</div>
+					<div class="brand-text">
+						<h1>UI Animations &amp; Transitions <span class="badge-fx">Active</span></h1>
+						<p>Pure motion and transitions for your theme (Command Palette, Tabs, Modals, Menus, Caret)</p>
+					</div>
+				</div>
+				<div class="header-actions">
+					<button id="btn-install-full" class="btn btn-primary">
+						<span>🔥</span> Install Animations (VSCode-Animations)
+					</button>
+					<button id="btn-apply-smooth" class="btn">
+						<span>✨</span> Smooth Caret FX
+					</button>
+					<button id="btn-copy-css" class="btn">
+						<span>📋</span> Copy CSS
+					</button>
+				</div>
+			</header>
+
+			<!-- Theme Variant Selector Bar -->
+			<div style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;">
+				<span style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">Theme Palette:</span>
+				<button id="pill-dark" class="btn active" style="font-size: 11px; padding: 5px 12px;">🛡️ Kali Dark</button>
+				<button id="pill-light" class="btn" style="font-size: 11px; padding: 5px 12px;">🌸 Kali Light</button>
+				<button id="pill-default" class="btn" style="font-size: 11px; padding: 5px 12px;">🔴 Kali Dark Default</button>
+			</div>
+
+			<!-- Live Animation Feature Triggers -->
+			<div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+				<button id="btn-test-palette" class="btn" style="font-size: 12px;">
+					<span>⚡</span> Test Command Palette
+				</button>
+				<button id="btn-test-find" class="btn" style="font-size: 12px;">
+					<span>🔍</span> Test Search Animation
+				</button>
+				<button id="btn-test-modal" class="btn" style="font-size: 12px;">
+					<span>🪟</span> Test Modal Open/Close
+				</button>
+				<button id="btn-test-context" class="btn" style="font-size: 12px;">
+					<span>🖱️</span> Test Right-Click Context &amp; Sub-Menu
+				</button>
+				<button id="btn-test-newtab" class="btn" style="font-size: 12px;">
+					<span>📑</span> Test New Tab Open
+				</button>
+				<button id="btn-test-file-open" class="btn" style="font-size: 12px; background: rgba(236, 39, 95, 0.2); border-color: var(--accent-red);">
+					<span>🍏</span> Test macOS File Open/Close
+				</button>
+				<button id="btn-test-folder-anim" class="btn" style="font-size: 12px; background: rgba(236, 39, 95, 0.15); border-color: var(--accent-red);">
+					<span>📂</span> Test Folder Open/Close
+				</button>
+				<button id="btn-test-accordion-anim" class="btn" style="font-size: 12px; background: rgba(236, 39, 95, 0.15); border-color: var(--accent-red);">
+					<span>🔽</span> Test Accordion Panes
+				</button>
+				<button id="btn-test-scroll" class="btn" style="font-size: 12px;">
+					<span>📜</span> Test Scroll Pulse
+				</button>
+			</div>
+
+			<!-- User Perspective Live Editor Mockup -->
+			<div id="preview-card" class="preview-card">
+				<!-- Window Title Bar -->
+				<div class="window-header">
+					<div class="window-controls">
+						<div class="dot red"></div>
+						<div class="dot yellow"></div>
+						<div class="dot green"></div>
+					</div>
+
+					<div class="tabs-bar">
+						<div class="tab-item active" data-file="kali-core.ts">
+							<span>🛡️</span> kali-security-suite.ts
+						</div>
+						<div class="tab-item" data-file="matrix.rs">
+							<span>🦀</span> cyber-pulse.rs
+						</div>
+						<div class="tab-item" data-file="styles.css">
+							<span>🎨</span> neon-glow.css
+						</div>
+					</div>
+
+					<div class="window-info">
+						<div class="pulse-dot"></div>
+						<span>NEON ENGINE 60FPS</span>
+					</div>
+				</div>
+
+				<!-- Editor Window Body with Sidebar + Code Area -->
+				<div class="editor-body">
+					<!-- Interactive Mock Explorer & Accordion Sidebar -->
+					<div class="mock-sidebar" id="mock-sidebar">
+						<!-- Accordion Pane 1: EXPLORER -->
+						<div class="mock-pane-header expanded" id="mock-pane-explorer" data-pane="explorer">
+							<span class="mock-twistie">▶</span>
+							<span class="mock-pane-title">EXPLORER: KALI</span>
+						</div>
+						<div class="mock-pane-body" id="mock-body-explorer">
+							<!-- Root Folder: src -->
+							<div class="mock-tree-row folder-row expanded" id="mock-folder-src" data-folder="src">
+								<span class="mock-tl-twistie">▶</span>
+								<span class="mock-folder-icon">📂</span>
+								<span class="mock-tree-label">src</span>
+							</div>
+							<div class="mock-folder-children" id="mock-children-src">
+								<div class="mock-tree-row file-row" style="padding-left: 24px;">
+									<span class="mock-file-icon">🛡️</span>
+									<span class="mock-tree-label">extension.ts</span>
+								</div>
+								<!-- Subfolder: components -->
+								<div class="mock-tree-row folder-row expanded" id="mock-folder-components" data-folder="components" style="padding-left: 24px;">
+									<span class="mock-tl-twistie">▶</span>
+									<span class="mock-folder-icon">📂</span>
+									<span class="mock-tree-label">components</span>
+								</div>
+								<div class="mock-folder-children" id="mock-children-components">
+									<div class="mock-tree-row file-row" style="padding-left: 38px;">
+										<span class="mock-file-icon">⚛️</span>
+										<span class="mock-tree-label">Studio.tsx</span>
+									</div>
+								</div>
+								<div class="mock-tree-row file-row" style="padding-left: 24px;">
+									<span class="mock-file-icon">📜</span>
+									<span class="mock-tree-label">types.d.ts</span>
+								</div>
+							</div>
+							<!-- Folder 2: styles -->
+							<div class="mock-tree-row folder-row" id="mock-folder-styles" data-folder="styles">
+								<span class="mock-tl-twistie">▶</span>
+								<span class="mock-folder-icon">📁</span>
+								<span class="mock-tree-label">styles</span>
+							</div>
+							<div class="mock-folder-children" id="mock-children-styles" style="display: none;">
+								<div class="mock-tree-row file-row" style="padding-left: 24px;">
+									<span class="mock-file-icon">🎨</span>
+									<span class="mock-tree-label">kali-animations.css</span>
+								</div>
+								<div class="mock-tree-row file-row" style="padding-left: 24px;">
+									<span class="mock-file-icon">⚡</span>
+									<span class="mock-tree-label">tabs-handler.js</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- Accordion Pane 2: OUTLINE -->
+						<div class="mock-pane-header" id="mock-pane-outline" data-pane="outline">
+							<span class="mock-twistie">▶</span>
+							<span class="mock-pane-title">OUTLINE</span>
+						</div>
+						<div class="mock-pane-body" id="mock-body-outline" style="display: none;">
+							<div class="mock-tree-row file-row" style="padding-left: 18px;">
+								<span class="mock-file-icon">⚡</span>
+								<span class="mock-tree-label">activateCyberTheme()</span>
+							</div>
+							<div class="mock-tree-row file-row" style="padding-left: 18px;">
+								<span class="mock-file-icon">🛡️</span>
+								<span class="mock-tree-label">CyberEngine</span>
+							</div>
+						</div>
+
+						<!-- Accordion Pane 3: TIMELINE -->
+						<div class="mock-pane-header" id="mock-pane-timeline" data-pane="timeline">
+							<span class="mock-twistie">▶</span>
+							<span class="mock-pane-title">TIMELINE</span>
+						</div>
+						<div class="mock-pane-body" id="mock-body-timeline" style="display: none;">
+							<div class="mock-tree-row file-row" style="padding-left: 18px;">
+								<span class="mock-file-icon">🕒</span>
+								<span class="mock-tree-label">feat: folder/accordion fx</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Code Editor Workspace Area -->
+					<div class="editor-pane" style="display: flex; flex: 1; position: relative; overflow: hidden;">
+						<div class="line-numbers">
+							<div class="line-number">01</div>
+							<div class="line-number">02</div>
+							<div class="line-number">03</div>
+							<div class="line-number active">04</div>
+							<div class="line-number">05</div>
+							<div class="line-number">06</div>
+							<div class="line-number">07</div>
+							<div class="line-number">08</div>
+							<div class="line-number">09</div>
+							<div class="line-number">10</div>
+							<div class="line-number">11</div>
+						</div>
+
+						<!-- Dynamic Active Line Glow Bar -->
+						<div id="active-line-bar" class="active-line-bg" style="top: 82px;"></div>
+
+						<!-- Scanlines layer -->
+						<div id="scanlines-layer" class="scanlines-overlay"></div>
+
+						<div class="code-content neon-glow" id="code-content">
+							<p><span class="cm">// ⚡ Kali Dark Red - High Performance Visual Animations</span></p>
+							<p><span class="kw">import</span> { <span class="var">CyberEngine</span>, <span
+									class="var">NeonPulseFX</span> } <span class="kw">from</span> <span
+									class="str">'@kali/core'</span>;</p>
+							<p></p>
+							<p><span class="kw">export async function</span> <span
+									class="fn">activateCyberTheme</span>(<span class="var">options</span>: <span
+									class="var">ThemeOptions</span>) {</p>
+							<p>&nbsp;&nbsp;<span class="kw">const</span> <span class="var">engine</span> = <span
+									class="kw">new</span> <span class="fn">CyberEngine</span>({ <span
+									class="var">glowIntensity</span>: <span class="num">0.95</span>, <span
+									class="var">scanlines</span>: <span class="num">true</span> });</p>
+							<p>&nbsp;&nbsp;<span class="kw">await</span> <span class="var">engine</span>.<span
+									class="fn">initializeFluidAnimations</span>();</p>
+							<p></p>
+							<p>&nbsp;&nbsp;<span class="cm">// Try typing in the interactive test bar below to trigger
+									particle sparks!</span></p>
+							<p>&nbsp;&nbsp;<span class="var">console</span>.<span class="fn">log</span>(<span
+									class="str">"🔥 Kali Theme: Ultra Smooth Caret & Neon Bloom Ready!"</span>);<span
+									class="interactive-cursor"></span></p>
+							<p>&nbsp;&nbsp;<span class="kw">return</span> <span class="var">engine</span>.<span
+									class="fn">getStatus</span>();</p>
+							<p>}</p>
+						</div>
+					</div>
+				</div>
+
+				<!-- Editor Bottom Status Bar -->
+				<div class="editor-statusbar">
+					<div class="statusbar-item">
+						<span class="statusbar-active-badge">⚡ KALI DARK FX</span>
+						<span>TypeScript 5.6</span>
+						<span>UTF-8</span>
+					</div>
+					<div class="statusbar-item">
+						<span id="combo-display">🔥 COMBO: 0</span>
+						<span>Ln 4, Col 28</span>
+						<span>Spaces: 2</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Live Typing Playground -->
+			<div class="typing-playground">
+				<span style="font-size: 16px;">⌨️</span>
+				<input type="text" id="interactive-input" class="typing-input"
+					placeholder="Type here to test interactive red particle sparks & live neon pulse..." />
+				<span id="typing-fx-stat" class="combo-badge">TYPE TO SPARK</span>
+			</div>
+
+			<div style="height: 24px;"></div>
+
+			<!-- Interactive Animation Controls -->
+			<div class="controls-grid">
+				<!-- Neon Text Glow -->
+				<div class="control-card">
+					<div class="control-title">
+						<span>Pulsing Neon Glow</span>
+						<label class="switch">
+							<input type="checkbox" id="toggle-neon" checked>
+							<span class="slider"></span>
+						</label>
+					</div>
+					<p class="control-desc">Pulsing text-shadow bloom on keywords, functions, and symbols for a
+						cyberpunk Kali look.</p>
+					<div>
+						<label
+							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Glow
+							Intensity</label>
+						<input type="range" id="glow-slider" class="range-input" min="0.2" max="1.5" step="0.1"
+							value="1.0">
+					</div>
+				</div>
+
+				<!-- Smooth Caret Animation -->
+				<div class="control-card">
+					<div class="control-title">
+						<span>Smooth Fluid Caret</span>
+						<label class="switch">
+							<input type="checkbox" id="toggle-smooth-caret" checked>
+							<span class="slider"></span>
+						</label>
+					</div>
+					<p class="control-desc">Hardware-accelerated fluid motion when moving between characters and lines.
+					</p>
+					<button id="btn-trigger-caret" class="btn"
+						style="margin-top: auto; font-size: 12px; padding: 6px 10px;">
+						⚡ Configure in VS Code
+					</button>
+				</div>
+
+				<!-- CRT Cyber Scanlines -->
+				<div class="control-card">
+					<div class="control-title">
+						<span>Cyber Scanlines</span>
+						<label class="switch">
+							<input type="checkbox" id="toggle-scanlines" checked>
+							<span class="slider"></span>
+						</label>
+					</div>
+					<p class="control-desc">Subtle retro-cybernetic horizontal scanlines layered across the editor
+						space.</p>
+					<div>
+						<label
+							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Scanline
+							Opacity</label>
+						<input type="range" id="scanlines-slider" class="range-input" min="0" max="1" step="0.05"
+							value="0.75">
+					</div>
+				</div>
+
+				<!-- Digital Rain Background -->
+				<div class="control-card">
+					<div class="control-title">
+						<span>Matrix Digital Rain</span>
+						<label class="switch">
+							<input type="checkbox" id="toggle-matrix" checked>
+							<span class="slider"></span>
+						</label>
+					</div>
+					<p class="control-desc">Ambient crimson & red code matrix stream flowing gently behind the
+						workspace.</p>
+					<div>
+						<label
+							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Rain
+							Density / Speed</label>
+						<input type="range" id="matrix-speed-slider" class="range-input" min="15" max="60" step="5"
+							value="35">
+					</div>
+				</div>
+			</div>
+
+			<!-- Custom Color Picker + Multiple Animation Options Settings Panel -->
+		<div class="features-section" id="settings-panel" style="margin-bottom: 28px;">
+			<h3><span>🎨</span> Custom Accent Color &amp; Multiple Animation Styles</h3>
+			<p style="font-size:12px; color: var(--text-muted); margin-bottom: 18px; line-height:1.6;">
+				Personalise your Kali theme animations! Choose from multiple editor tab effects, sidebar list animations, particle spark styles, and custom accent colors. Click <strong style="color:#fff">Save Settings &amp; Apply</strong> to apply to VS Code.
+			</p>
+
+			<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px;">
+
+				<!-- 1. Accent Color Picker -->
+				<div class="control-card" style="gap: 10px;">
+					<div class="control-title"><span>🎨 Custom Accent Color</span></div>
+					<p class="control-desc">Customize accent color for particle sparks, active tab glow, and interactive highlights.</p>
+					<div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
+						<input type="color" id="accent-color-picker" value="#ff828f"
+							style="width:48px; height:36px; padding:2px; border-radius:6px; border:1px solid #3c4049; background:#1b1e23; cursor:pointer;">
+						<input type="text"  id="accent-color-hex" value="#ff828f"
+							style="flex:1; background:#111215; border:1px solid #3c4049; color:#fff; padding:6px 10px; border-radius:4px; font-family:monospace; font-size:13px;">
+						<div id="accent-preview" style="width:36px; height:36px; border-radius:6px; background:#ff828f; box-shadow: 0 0 10px rgba(255,130,143,0.6); transition:all 0.2s;"></div>
+					</div>
+					<!-- Quick palette presets -->
+					<div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">
+						<button class="preset-btn" data-color="#ff828f" style="background:#ff828f;" title="Kali Rose (#ff828f)"></button>
+						<button class="preset-btn" data-color="#ec275f" style="background:#ec275f;" title="Kali Red (#ec275f)"></button>
+						<button class="preset-btn" data-color="#a27ef5" style="background:#a27ef5;" title="Purple (#a27ef5)"></button>
+						<button class="preset-btn" data-color="#3fc9e0" style="background:#3fc9e0;" title="Cyan (#3fc9e0)"></button>
+						<button class="preset-btn" data-color="#f6c851" style="background:#f6c851;" title="Gold (#f6c851)"></button>
+						<button class="preset-btn" data-color="#27ef7e" style="background:#27ef7e;" title="Green (#27ef7e)"></button>
+					</div>
+				</div>
+
+				<!-- 2. Multiple Editor Tab Animation Effects -->
+				<div class="control-card" style="gap: 10px;">
+					<div class="control-title"><span>📑 Tab Open Animation Style</span></div>
+					<p class="control-desc">Choose the animation style when opening new editor tabs.</p>
+					<select id="setting-tab-effect" class="form-select">
+						<option value="macos-maximize">🍏 macOS Maximize (Zoom &amp; Spring Bounce)</option>
+						<option value="slide-smooth">🌊 Smooth Slide &amp; Glide (Left to Right)</option>
+						<option value="elastic-pop">⚡ Elastic Pop &amp; Overshoot</option>
+						<option value="fade-clean">✨ Minimal Clean Opacity Fade</option>
+						<option value="none">⚪ None (Instant Standard Open)</option>
+					</select>
+					<div style="display:flex; gap:8px; margin-top:auto;">
+						<button id="btn-preview-tab-effect" class="btn" style="font-size:12px; padding:6px 12px; width:100%;">
+							<span>▶</span> Test Tab Open Animation
+						</button>
+					</div>
+				</div>
+
+				<!-- 3. Multiple List Animation Effects -->
+				<div class="control-card" style="gap: 10px;">
+					<div class="control-title"><span>🗂️ Explorer &amp; List Animation Style</span></div>
+					<p class="control-desc">Choose the 3D or 2D animation style for sidebar explorer and search lists.</p>
+					<select id="setting-list-effect" class="form-select">
+						<option value="3d-flip">🛡️ Cyberpunk 3D Perspective Card Flip</option>
+						<option value="slide-glide">🌊 Smooth Horizontal Slide &amp; Glide</option>
+						<option value="pop-scale">🔍 Modern Pop &amp; Scale Zoom</option>
+						<option value="fade-stagger">✨ Staggered Cascade Fade-In</option>
+						<option value="none">⚪ None (Standard Static List)</option>
+					</select>
+					<div style="display:flex; gap:8px; margin-top:auto;">
+						<button id="btn-preview-list-effect" class="btn" style="font-size:12px; padding:6px 12px; width:100%;">
+							<span>▶</span> Test List Animation
+						</button>
+					</div>
+				</div>
+
+				<!-- 4. Multiple Particle Spark Effects -->
+				<div class="control-card" style="gap: 10px;">
+					<div class="control-title"><span>✨ Particle Spark Style</span></div>
+					<p class="control-desc">Choose the particle physics and visual style when clicking in the editor.</p>
+					<select id="setting-spark-type" class="form-select">
+						<option value="fire-crimson">🔥 Kali Crimson Fire (Red &amp; Ruby Sparks)</option>
+						<option value="electric-cyber">⚡ Electric Cyber (Cyan &amp; Neon Purple)</option>
+						<option value="golden-star">⭐ Golden Starburst (Twinkling Gold Stars)</option>
+						<option value="rainbow-neon">🌈 Rainbow Neon (Vibrant Multi-Color)</option>
+						<option value="subtle-glow">✨ Subtle Ambient Glow (Soft Floating Motes)</option>
+						<option value="none">⚪ None (Disable Sparks)</option>
+					</select>
+					<div style="display:flex; gap:8px; margin-top:auto;">
+						<button id="btn-preview-spark-type" class="btn" style="font-size:12px; padding:6px 12px; width:100%;">
+							<span>▶</span> Test Spark Explosion
+						</button>
+					</div>
+				</div>
+
+				<!-- 5. Multiple Folder Open & Close Animation Effects -->
+				<div class="control-card" style="gap: 10px;">
+					<div class="control-title"><span>📂 Folder Open/Close Animation Style</span></div>
+					<p class="control-desc">Choose the spring twistie rotation and folder pop style in the File Explorer.</p>
+					<select id="setting-folder-effect" class="form-select">
+						<option value="macos-rotate-spring">🍏 macOS Spring Twistie &amp; Pop</option>
+						<option value="smooth-slide-glide">🌊 Smooth Horizontal Slide &amp; Cascade</option>
+						<option value="elastic-expand">⚡ Elastic Pop &amp; Accent Bloom</option>
+						<option value="clean-fade">✨ Minimal Clean Opacity Fade</option>
+						<option value="none">⚪ None (Instant Static Open)</option>
+					</select>
+					<div style="display:flex; gap:8px; margin-top:auto;">
+						<button id="btn-preview-folder-effect" class="btn" style="font-size:12px; padding:6px 12px; width:100%;">
+							<span>▶</span> Test Folder Open/Close
+						</button>
+					</div>
+				</div>
+
+				<!-- 6. Multiple Accordion Section Animation Effects -->
+				<div class="control-card" style="gap: 10px;">
+					<div class="control-title"><span>🔽 Accordion Section Animation Style</span></div>
+					<p class="control-desc">Choose the chevron spring rotation and ambient indicator glow for sidebar panes.</p>
+					<select id="setting-accordion-effect" class="form-select">
+						<option value="macos-spring-chevron">🔽 macOS Spring Chevron &amp; Card Glow</option>
+						<option value="glow-pulse-slide">⚡ Neon Glow Pulse &amp; Slide Reveal</option>
+						<option value="elastic-snap">🎯 Elastic Snap &amp; Settle Bounce</option>
+						<option value="clean-fade">✨ Minimal Clean Opacity Fade</option>
+						<option value="none">⚪ None (Instant Static Accordion)</option>
+					</select>
+					<div style="display:flex; gap:8px; margin-top:auto;">
+						<button id="btn-preview-accordion-effect" class="btn" style="font-size:12px; padding:6px 12px; width:100%;">
+							<span>▶</span> Test Accordion Panes
+						</button>
+					</div>
+				</div>
+
+				<!-- 7. Feature Toggles & Switches -->
+				<div class="control-card" style="gap:10px;">
+					<div class="control-title">
+						<span>⚙️ Master Controls &amp; Toggles</span>
+						<label class="switch"><input type="checkbox" id="setting-enable-all" checked><span class="slider"></span></label>
+					</div>
+					<p class="control-desc">Enable or disable specific features individually.</p>
+
+					<div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+						<label style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted);">
+							✦ Particle Sparks on Click
+							<label class="switch" style="transform:scale(0.85);"><input type="checkbox" id="setting-spark" checked><span class="slider"></span></label>
+						</label>
+						<label style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted);">
+							✦ Tab Zoom Animations
+							<label class="switch" style="transform:scale(0.85);"><input type="checkbox" id="setting-tabs" checked><span class="slider"></span></label>
+						</label>
+						<label style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted);">
+							✦ List &amp; Explorer Motion
+							<label class="switch" style="transform:scale(0.85);"><input type="checkbox" id="setting-3d" checked><span class="slider"></span></label>
+						</label>
+						<label style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted);">
+							✦ Folder Open / Close Animations
+							<label class="switch" style="transform:scale(0.85);"><input type="checkbox" id="setting-folder" checked><span class="slider"></span></label>
+						</label>
+						<label style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted);">
+							✦ Accordion Panes Motion
+							<label class="switch" style="transform:scale(0.85);"><input type="checkbox" id="setting-accordion" checked><span class="slider"></span></label>
+						</label>
+					</div>
+				</div>
+
+			</div>
+
+			<div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; padding-top:8px;">
+				<button id="btn-save-settings" class="btn btn-primary" style="font-size:13px;">
+					<span>✅</span> Save Settings &amp; Apply
+				</button>
+				<button id="btn-open-settings" class="btn" style="font-size:12px;">
+					<span>⚙️</span> Open VS Code Settings
+				</button>
+				<span style="font-size:11px; color:var(--text-muted);">
+					Saved globally. Reload window (Ctrl+Shift+P &rarr; Developer: Reload Window) after saving.
+				</span>
+			</div>
+		</div>
+
+		<!-- Features Breakdown Section -->
+		<div class="features-section">
+			<div class="features-section">
+				<h3><span>🛡️</span> Animation Effects Breakdown (User Perspective)</h3>
+				<div class="feature-list">
+					<div class="feature-item">
+						<div class="feature-icon">✨</div>
+						<div>
+							<h4>Fluid Caret Glide</h4>
+							<p>Activates native VS Code <code>editor.cursorSmoothCaretAnimation</code> for silky 120Hz/60Hz movement.
+							</p>
+						</div>
+					</div>
+
+					<div class="feature-item">
+						<div class="feature-icon">🔥</div>
+						<div>
+							<h4>Pulsing Neon Bloom</h4>
+							<p>Subtle CSS keyframe animations breathe energy into keywords and active code blocks
+								without obscuring readability.</p>
+						</div>
+					</div>
+
+					<div class="feature-item">
+						<div class="feature-icon">🚨</div>
+						<div>
+							<h4>Active Line Beacon</h4>
+							<p>A crimson glow bar highlights your exact editing position with a warm, non-distracting
+								ambient pulse.</p>
+						</div>
+					</div>
+
+					<div class="feature-item">
+						<div class="feature-icon">⚡</div>
+						<div>
+							<h4>One-Click VS Code Integration</h4>
+							<p>Applies smooth animations directly to your VS Code settings, or provides custom CSS
+								injection for full workbench glow.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+
+		<!-- Interactive Command Palette Mockup (VSCode-Animations preview) -->
+		<div id="palette-modal"
+			style="display: none; position: fixed; top: 15%; left: 50%; transform: translateX(-50%); width: 560px; max-width: 90vw; background: #1b1e23; border: 1px solid #ec275f; border-radius: 8px; box-shadow: 0 16px 48px rgba(0,0,0,0.8), 0 0 24px rgba(236,39,95,0.4); z-index: 10000; overflow: hidden;">
+			<div
+				style="padding: 10px 14px; border-bottom: 1px solid #2b1f24; display: flex; align-items: center; gap: 8px; background: #16181d;">
+				<span style="color: #ec275f; font-weight: bold;">&gt;</span>
+				<input type="text" value="Kali Theme: Full UI Animations"
+					style="background: transparent; border: none; color: #fff; width: 100%; outline: none; font-family: monospace; font-size: 13px;"
+					readonly>
+				<span id="close-palette" style="color: #888; cursor: pointer; font-size: 14px; padding: 0 4px;">✕</span>
+			</div>
+			<div style="padding: 6px 0;">
+				<div
+					style="padding: 8px 16px; font-size: 12px; color: #fff; background: rgba(236,39,95,0.2); border-left: 3px solid #ff3366; cursor: pointer;">
+					⚡ <strong>Command Palette Dropdown &amp; Scale Animation</strong>
+				</div>
+				<div
+					style="padding: 8px 16px; font-size: 12px; color: #ccc; cursor: pointer; transition: transform 0.12s ease;">
+					📑 Smooth Tab Transitions &amp; Active Breathing Border
+				</div>
+				<div
+					style="padding: 8px 16px; font-size: 12px; color: #ccc; cursor: pointer; transition: transform 0.12s ease;">
+					🔔 Notification Toast Slide-in with Spring Physics
+				</div>
+				<div
+					style="padding: 8px 16px; font-size: 12px; color: #ccc; cursor: pointer; transition: transform 0.12s ease;">
+					✨ Trailing Cursor &amp; Fluid 60fps Caret
+				</div>
+			</div>
+		</div>
+
+		<!-- Interactive Find / Search Widget Mockup -->
+		<div id="find-widget-mock"
+			style="display: none; position: fixed; top: 120px; right: 40px; width: 380px; background: #1b1e23; border: 1px solid var(--accent-red); border-radius: 6px; box-shadow: 0 12px 36px rgba(0,0,0,0.7), 0 0 18px var(--accent-glow); z-index: 10000; overflow: hidden; animation: kali-find-slide-down 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+			<div style="padding: 10px 14px; display: flex; align-items: center; gap: 8px;">
+				<span style="font-size: 13px;">🔍</span>
+				<input type="text" id="find-input" value="CyberEngine"
+					style="background: #121316; border: 1px solid var(--accent-bright); color: #fff; padding: 4px 8px; border-radius: 4px; flex-grow: 1; outline: none; font-family: monospace; font-size: 12px; box-shadow: 0 0 8px var(--accent-glow);"
+					readonly>
+				<span style="font-size: 11px; color: var(--accent-bright); font-family: monospace;">1 of 3</span>
+				<span id="close-find" style="color: #888; cursor: pointer; padding: 0 4px; font-size: 14px;">✕</span>
+			</div>
+		</div>
+
+		<!-- Interactive Modal Dialog Mockup -->
+		<div id="modal-backdrop"
+			style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); z-index: 10001; align-items: center; justify-content: center;">
+			<div id="modal-box"
+				style="width: 440px; background: #1b1e23; border: 1px solid var(--accent-red); border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 24px var(--accent-glow); padding: 24px; animation: kali-modal-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+				<h3
+					style="color: #fff; font-size: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+					<span>🛡️</span> Modal Animation Active
+				</h3>
+				<p style="font-size: 13px; color: #aaa; line-height: 1.5; margin-bottom: 20px;">
+					This modal demonstrates smooth cubic-bezier scale-in opening and smooth closing animation with
+					backdrop blur.
+				</p>
+				<div style="display: flex; justify-content: flex-end; gap: 10px;">
+					<button id="btn-close-modal" class="btn btn-primary"
+						style="padding: 6px 14px; font-size: 12px;">Close Modal</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Interactive Right-Click Context Menu & Sub-Menu Mockup -->
+		<div id="context-menu-mock"
+			style="display: none; position: fixed; top: 250px; left: 350px; width: 220px; background: #1b1e23; border: 1px solid var(--accent-red); border-radius: 6px; box-shadow: 0 10px 32px rgba(0,0,0,0.8), 0 0 16px var(--accent-glow); z-index: 10002;">
+			<div style="padding: 4px 0; font-size: 12px;">
+				<div class="ctx-item"
+					style="padding: 6px 14px; color: #ccc; cursor: pointer; display: flex; justify-content: space-between;">
+					<span>Cut</span> <span style="color: #666;">Ctrl+X</span>
+				</div>
+				<div class="ctx-item"
+					style="padding: 6px 14px; color: #ccc; cursor: pointer; display: flex; justify-content: space-between;">
+					<span>Copy</span> <span style="color: #666;">Ctrl+C</span>
+				</div>
+				<div id="ctx-submenu-trigger" class="ctx-item"
+					style="padding: 6px 14px; color: #fff; background: rgba(236,39,95,0.15); cursor: pointer; display: flex; justify-content: space-between; position: relative;">
+					<span>Open With</span> <span style="color: var(--accent-bright);">▶</span>
+
+					<!-- Nested Submenu -->
+					<div id="ctx-submenu"
+						style="display: none; position: absolute; left: 100%; top: -4px; width: 200px; background: #1b1e23; border: 1px solid var(--accent-red); border-radius: 6px; box-shadow: 0 10px 32px rgba(0,0,0,0.8), 0 0 16px var(--accent-glow);">
+						<div class="ctx-item" style="padding: 6px 14px; color: #ccc; cursor: pointer;">⚡ Kali Code
+							Editor</div>
+						<div class="ctx-item" style="padding: 6px 14px; color: #ccc; cursor: pointer;">🛡️ Cyber
+							Terminal</div>
+						<div class="ctx-item" style="padding: 6px 14px; color: #ccc; cursor: pointer;">🦀 Matrix Stream
+						</div>
+					</div>
+				</div>
+				<div style="height: 1px; background: #2b1f24; margin: 4px 0;"></div>
+				<div id="close-context" class="ctx-item"
+					style="padding: 6px 14px; color: var(--accent-bright); cursor: pointer;">
+					<span>✕ Close Menu</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Toast Notification element -->
+		<div id="toast">
+			<span id="toast-icon">✨</span>
+			<span id="toast-message">Animation settings updated successfully!</span>
+		</div>
+
+		<script>
+			// Acquire VS Code API if available
+			let vscode = null;
+			try {
+				if (typeof acquireVsCodeApi === 'function') {
+					vscode = acquireVsCodeApi();
+				}
+			} catch (e) {
+				console.log('Running in standalone browser preview');
+			}
+
+			// UI Elements
+			const matrixCanvas = document.getElementById('matrix-canvas');
+			const particleCanvas = document.getElementById('particle-canvas');
+			const previewCard = document.getElementById('preview-card');
+			const codeContent = document.getElementById('code-content');
+			const scanlinesLayer = document.getElementById('scanlines-layer');
+			const activeLineBar = document.getElementById('active-line-bar');
+			const interactiveInput = document.getElementById('interactive-input');
+			const comboDisplay = document.getElementById('combo-display');
+			const toast = document.getElementById('toast');
+			const toastMessage = document.getElementById('toast-message');
+
+			// Controls
+			const toggleNeon = document.getElementById('toggle-neon');
+			const glowSlider = document.getElementById('glow-slider');
+			const toggleSmoothCaret = document.getElementById('toggle-smooth-caret');
+			const toggleScanlines = document.getElementById('toggle-scanlines');
+			const scanlinesSlider = document.getElementById('scanlines-slider');
+			const toggleMatrix = document.getElementById('toggle-matrix');
+			const matrixSpeedSlider = document.getElementById('matrix-speed-slider');
+
+			const btnApplySmooth = document.getElementById('btn-apply-smooth');
+			const btnCopyCss = document.getElementById('btn-copy-css');
+			const btnTriggerCaret = document.getElementById('btn-trigger-caret');
+
+			// Toast helper
+			function showToast(msg, icon = '✨') {
+				toastMessage.textContent = msg;
+				document.getElementById('toast-icon').textContent = icon;
+				toast.classList.add('show');
+				setTimeout(() => toast.classList.remove('show'), 3500);
+			}
+
+			// ==========================================
+			// 1. Digital Matrix Rain Animation
+			// ==========================================
+			const mCtx = matrixCanvas.getContext('2d');
+			let mWidth = matrixCanvas.width = window.innerWidth;
+			let mHeight = matrixCanvas.height = window.innerHeight;
+
+			const chars = '01アカサタナハマヤラワイキシチニヒミリヰ0123456789ABCDEF<>/{};*#$@!';
+			const fontSize = 14;
+			let columns = Math.floor(mWidth / fontSize);
+			let drops = Array(columns).fill(1);
+			let matrixInterval = null;
+
+			function drawMatrix() {
+				mCtx.fillStyle = 'rgba(18, 19, 22, 0.12)';
+				mCtx.fillRect(0, 0, mWidth, mHeight);
+
+				mCtx.fillStyle = '#ec275f';
+				mCtx.font = fontSize + 'px monospace';
+
+				for (let i = 0; i < drops.length; i++) {
+					const text = chars.charAt(Math.floor(Math.random() * chars.length));
+					const x = i * fontSize;
+					const y = drops[i] * fontSize;
+
+					// Randomly tint some characters bright red/pink
+					if (Math.random() > 0.85) {
+						mCtx.fillStyle = '#ff3366';
+					} else {
+						mCtx.fillStyle = 'rgba(236, 39, 95, 0.7)';
+					}
+
+					mCtx.fillText(text, x, y);
+
+					if (y > mHeight && Math.random() > 0.975) {
+						drops[i] = 0;
+					}
+					drops[i]++;
+				}
+			}
+
+			function startMatrix(speed = 35) {
+				if (matrixInterval) clearInterval(matrixInterval);
+				matrixInterval = setInterval(drawMatrix, speed);
+			}
+
+			startMatrix(35);
+
+			window.addEventListener('resize', () => {
+				mWidth = matrixCanvas.width = window.innerWidth;
+				mHeight = matrixCanvas.height = window.innerHeight;
+				columns = Math.floor(mWidth / fontSize);
+				drops = Array(columns).fill(1);
+				pWidth = particleCanvas.width = window.innerWidth;
+				pHeight = particleCanvas.height = window.innerHeight;
+			});
+
+			// ==========================================
+			// 2. Interactive Keystroke Particle Sparks
+			// ==========================================
+			const pCtx = particleCanvas.getContext('2d');
+			let pWidth = particleCanvas.width = window.innerWidth;
+			let pHeight = particleCanvas.height = window.innerHeight;
+			const particles = [];
+
+			function getActiveSparkConfig() {
+				const typeEl = document.getElementById('setting-spark-type');
+				const type = typeEl ? typeEl.value : 'fire-crimson';
+				const hexEl = document.getElementById('accent-color-hex');
+				const accent = hexEl ? hexEl.value.trim() : '#ff828f';
+
+				if (type === 'none') return null;
+
+				if (type === 'electric-cyber') {
+					return {
+						colors: [accent, '#00e5ff', '#7000ff', '#a27ef5', '#00ffcc', '#ffffff'],
+						gravity: 0.05,
+						speed: 4.8,
+						isStar: false,
+						isGlow: false,
+						blur: 10
+					};
+				} else if (type === 'golden-star') {
+					return {
+						colors: ['#ffd700', '#ffaa00', '#fff275', '#ff8800', '#ffffff', accent],
+						gravity: 0.06,
+						speed: 3.4,
+						isStar: true,
+						isGlow: false,
+						blur: 8
+					};
+				} else if (type === 'rainbow-neon') {
+					return {
+						colors: ['#ff3366', '#00e5ff', '#27ef7e', '#ffd700', '#a27ef5', '#ffffff'],
+						gravity: 0.08,
+						speed: 4.2,
+						isStar: false,
+						isGlow: false,
+						blur: 9
+					};
+				} else if (type === 'subtle-glow') {
+					return {
+						colors: [accent, '#ff828f', '#ffffff'],
+						gravity: -0.02,
+						speed: 1.8,
+						isStar: false,
+						isGlow: true,
+						blur: 14
+					};
+				} else {
+					return {
+						colors: [accent, '#ff3366', '#ec275f', '#ff828f', '#ffffff', '#be1100'],
+						gravity: 0.09,
+						speed: 3.6,
+						isStar: false,
+						isGlow: false,
+						blur: 7
+					};
+				}
+			}
+
+			function drawCanvasStar(ctx, cx, cy, spikes, outerRadius, innerRadius, color) {
+				let rot = (Math.PI / 2) * 3;
+				let x = cx;
+				let y = cy;
+				const step = Math.PI / spikes;
+
+				ctx.beginPath();
+				ctx.moveTo(cx, cy - outerRadius);
+				for (let i = 0; i < spikes; i++) {
+					x = cx + Math.cos(rot) * outerRadius;
+					y = cy + Math.sin(rot) * outerRadius;
+					ctx.lineTo(x, y);
+					rot += step;
+
+					x = cx + Math.cos(rot) * innerRadius;
+					y = cy + Math.sin(rot) * innerRadius;
+					ctx.lineTo(x, y);
+					rot += step;
+				}
+				ctx.lineTo(cx, cy - outerRadius);
+				ctx.closePath();
+				ctx.fillStyle = color;
+				ctx.fill();
+			}
+
+			function createSparks(x, y, count = 14) {
+				const cfg = getActiveSparkConfig();
+				if (!cfg) return;
+
+				for (let i = 0; i < count; i++) {
+					const angle = Math.random() * Math.PI * 2;
+					const speed = Math.random() * cfg.speed + 1.2;
+					particles.push({
+						x: x,
+						y: y,
+						vx: Math.cos(angle) * speed,
+						vy: Math.sin(angle) * speed - 1.0,
+						radius: cfg.isGlow ? (Math.random() * 3 + 2) : (Math.random() * 2.6 + 1),
+						color: cfg.colors[Math.floor(Math.random() * cfg.colors.length)],
+						alpha: 1,
+						decay: Math.random() * 0.028 + 0.02,
+						gravity: cfg.gravity,
+						isStar: cfg.isStar,
+						isGlow: cfg.isGlow,
+						blur: cfg.blur
+					});
+				}
+			}
+
+			function animateParticles() {
+				pCtx.clearRect(0, 0, pWidth, pHeight);
+
+				for (let i = particles.length - 1; i >= 0; i--) {
+					const p = particles[i];
+					p.x += p.vx;
+					p.y += p.vy;
+					p.vy += p.gravity;
+					p.vx *= 0.97;
+					p.alpha -= p.decay;
+
+					if (p.alpha <= 0) {
+						particles.splice(i, 1);
+						continue;
+					}
+
+					pCtx.save();
+					pCtx.globalAlpha = p.alpha;
+					pCtx.shadowColor = p.color;
+					pCtx.shadowBlur = p.blur || 8;
+
+					if (p.isStar) {
+						drawCanvasStar(pCtx, p.x, p.y, 4, p.radius * 2, p.radius * 0.8, p.color);
+					} else {
+						pCtx.fillStyle = p.color;
+						pCtx.beginPath();
+						pCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+						pCtx.fill();
+					}
+					pCtx.restore();
+				}
+
+				requestAnimationFrame(animateParticles);
+			}
+
+			animateParticles();
+
+			// Trigger typing sparks and combo counter
+			let combo = 0;
+			let comboTimeout = null;
+
+			interactiveInput.addEventListener('keydown', (e) => {
+				const rect = interactiveInput.getBoundingClientRect();
+				const sparkX = rect.left + Math.min(interactiveInput.selectionStart * 8 + 30, rect.width - 20);
+				const sparkY = rect.top + rect.height / 2;
+
+				createSparks(sparkX, sparkY, 10);
+
+				combo++;
+				comboDisplay.textContent = `🔥 COMBO: ${combo}`;
+				document.getElementById('typing-fx-stat').textContent = `COMBO x${combo}!`;
+
+				clearTimeout(comboTimeout);
+				comboTimeout = setTimeout(() => {
+					combo = 0;
+					comboDisplay.textContent = `🔥 COMBO: 0`;
+					document.getElementById('typing-fx-stat').textContent = `TYPE TO SPARK`;
+				}, 1500);
+
+				// Move active line slightly on enter
+				if (e.key === 'Enter') {
+					createSparks(sparkX, sparkY, 25);
+				}
+			});
+
+			// Also trigger sparks on click anywhere in code area
+			codeContent.addEventListener('click', (e) => {
+				createSparks(e.clientX, e.clientY, 16);
+				const rect = codeContent.getBoundingClientRect();
+				const relativeY = e.clientY - rect.top;
+				const snappedLine = Math.floor(relativeY / 22) * 22 + 16;
+				activeLineBar.style.top = snappedLine + 'px';
+			});
+
+			// ==========================================
+			// 3. UI Controls Handlers
+			// ==========================================
+			toggleNeon.addEventListener('change', (e) => {
+				if (e.target.checked) {
+					codeContent.classList.add('neon-glow');
+					previewCard.classList.add('neon-active');
+					showToast('Neon Syntax Bloom Enabled', '🔥');
+				} else {
+					codeContent.classList.remove('neon-glow');
+					previewCard.classList.remove('neon-active');
+					showToast('Neon Syntax Bloom Disabled', '⚪');
+				}
+			});
+
+			glowSlider.addEventListener('input', (e) => {
+				const val = e.target.value;
+				document.documentElement.style.setProperty('--accent-glow', `rgba(236, 39, 95, ${0.6 * val})`);
+				document.documentElement.style.setProperty('--accent-glow-strong', `rgba(255, 51, 102, ${0.9 * val})`);
+			});
+
+			toggleScanlines.addEventListener('change', (e) => {
+				scanlinesLayer.style.display = e.target.checked ? 'block' : 'none';
+			});
+
+			scanlinesSlider.addEventListener('input', (e) => {
+				scanlinesLayer.style.opacity = e.target.value;
+			});
+
+			toggleMatrix.addEventListener('change', (e) => {
+				matrixCanvas.style.opacity = e.target.checked ? '0.18' : '0';
+			});
+
+			matrixSpeedSlider.addEventListener('input', (e) => {
+				startMatrix(Number(e.target.value));
+			});
+
+			// Tabs switching
+			document.querySelectorAll('.tab-item').forEach(tab => {
+				tab.addEventListener('click', () => {
+					document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+					tab.classList.add('active');
+					showToast(`Switched to ${tab.textContent.trim()}`, '📂');
+				});
+			});
+
+			// ==========================================
+			// 4. Theme Variant Selection (Glow Color Adaptation)
+			// ==========================================
+			const pillDark = document.getElementById('pill-dark');
+			const pillLight = document.getElementById('pill-light');
+			const pillDefault = document.getElementById('pill-default');
+			const allThemePills = [pillDark, pillLight, pillDefault].filter(Boolean);
+
+			function applyThemePalette(themeName) {
+				allThemePills.forEach(p => p.classList.remove('active'));
+				if (themeName === 'Kali Light') {
+					if (pillLight) pillLight.classList.add('active');
+					document.documentElement.style.setProperty('--accent-red', '#f5445e');
+					document.documentElement.style.setProperty('--accent-bright', '#ff7c89');
+					document.documentElement.style.setProperty('--accent-glow', 'rgba(245, 68, 94, 0.65)');
+					document.documentElement.style.setProperty('--accent-glow-strong', 'rgba(255, 124, 137, 0.9)');
+					showToast('Switched to Kali Light Rose-Red Glow!', '🌸');
+				} else if (themeName === 'Kali Dark Default') {
+					if (pillDefault) pillDefault.classList.add('active');
+					document.documentElement.style.setProperty('--accent-red', '#e53935');
+					document.documentElement.style.setProperty('--accent-bright', '#ff5252');
+					document.documentElement.style.setProperty('--accent-glow', 'rgba(229, 57, 53, 0.65)');
+					document.documentElement.style.setProperty('--accent-glow-strong', 'rgba(255, 82, 82, 0.9)');
+					showToast('Switched to Kali Dark Default Ruby Glow!', '🔴');
+				} else {
+					if (pillDark) pillDark.classList.add('active');
+					document.documentElement.style.setProperty('--accent-red', '#ec275f');
+					document.documentElement.style.setProperty('--accent-bright', '#ff3366');
+					document.documentElement.style.setProperty('--accent-glow', 'rgba(236, 39, 95, 0.65)');
+					document.documentElement.style.setProperty('--accent-glow-strong', 'rgba(255, 51, 102, 0.9)');
+					showToast('Switched to Kali Dark Neon Red Glow!', '🛡️');
+				}
+
+				if (vscode) {
+					vscode.postMessage({ command: 'switchTheme', theme: themeName });
+				}
+			}
+
+			if (pillDark) pillDark.addEventListener('click', () => applyThemePalette('Kali Dark'));
+			if (pillLight) pillLight.addEventListener('click', () => applyThemePalette('Kali Light'));
+			if (pillDefault) pillDefault.addEventListener('click', () => applyThemePalette('Kali Dark Default'));
+
+			// ==========================================
+			// 5. Interactive Animation Tests
+			// ==========================================
+			const btnInstallFull = document.getElementById('btn-install-full');
+			const btnTestPalette = document.getElementById('btn-test-palette');
+			const paletteModal = document.getElementById('palette-modal');
+			const closePalette = document.getElementById('close-palette');
+
+			const btnTestFind = document.getElementById('btn-test-find');
+			const findWidgetMock = document.getElementById('find-widget-mock');
+			const closeFind = document.getElementById('close-find');
+
+			const btnTestModal = document.getElementById('btn-test-modal');
+			const modalBackdrop = document.getElementById('modal-backdrop');
+			const btnCloseModal = document.getElementById('btn-close-modal');
+
+			const btnTestContext = document.getElementById('btn-test-context');
+			const contextMenuMock = document.getElementById('context-menu-mock');
+			const ctxSubmenuTrigger = document.getElementById('ctx-submenu-trigger');
+			const ctxSubmenu = document.getElementById('ctx-submenu');
+			const closeContext = document.getElementById('close-context');
+
+			const btnTestNewTab = document.getElementById('btn-test-newtab');
+			const btnTestFileOpen = document.getElementById('btn-test-file-open');
+			const btnTestScroll = document.getElementById('btn-test-scroll');
+			const tabsBar = document.querySelector('.tabs-bar');
+
+			if (btnTestFileOpen) {
+				btnTestFileOpen.addEventListener('click', () => {
+					const editorBody = document.querySelector('.editor-body');
+					if (editorBody) {
+						editorBody.style.animation = 'none';
+						editorBody.offsetHeight;
+						editorBody.style.animation = 'macos-file-open 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+						showToast('macOS Window Zoom & File Open Effect!', '🍏');
+					}
+				});
+			}
+
+			if (btnInstallFull) {
+				btnInstallFull.addEventListener('click', () => {
+					if (vscode) {
+						vscode.postMessage({ command: 'installAnimations' });
+					} else {
+						showToast('Installing Full UI Animations (VSCode-Animations effect)...', '🔥');
+					}
+				});
+			}
+
+			// Command Palette Test
+			if (btnTestPalette && paletteModal) {
+				btnTestPalette.addEventListener('click', () => {
+					paletteModal.style.display = 'block';
+					paletteModal.style.animation = 'none';
+					paletteModal.offsetHeight;
+					paletteModal.style.animation = 'macos-spotlight-dropdown 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+					showToast('Command Palette Dropdown Animation Triggered!', '⚡');
+				});
+			}
+			if (closePalette && paletteModal) {
+				closePalette.addEventListener('click', () => paletteModal.style.display = 'none');
+			}
+
+			// Search Animation Test
+			if (btnTestFind && findWidgetMock) {
+				btnTestFind.addEventListener('click', () => {
+					findWidgetMock.style.display = 'block';
+					findWidgetMock.style.animation = 'none';
+					findWidgetMock.offsetHeight;
+					findWidgetMock.style.animation = 'macos-find-slide 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+					showToast('Search Widget Slide-Down & Match Glow Active!', '🔍');
+				});
+			}
+			if (closeFind && findWidgetMock) {
+				closeFind.addEventListener('click', () => findWidgetMock.style.display = 'none');
+			}
+
+			// Modal Animation Test
+			if (btnTestModal && modalBackdrop) {
+				btnTestModal.addEventListener('click', () => {
+					modalBackdrop.style.display = 'flex';
+					showToast('Modal Opening with Scale-In & Backdrop Blur!', '🪟');
+				});
+			}
+			if (btnCloseModal && modalBackdrop) {
+				btnCloseModal.addEventListener('click', () => {
+					modalBackdrop.style.display = 'none';
+					showToast('Modal Closed Smoothly!', '✕');
+				});
+			}
+
+			// Context Menu & Submenu Test
+			function openContext(x, y) {
+				contextMenuMock.style.display = 'block';
+				contextMenuMock.style.left = (x || 300) + 'px';
+				contextMenuMock.style.top = (y || 260) + 'px';
+				showToast('Right-Click Context Menu & Sub-Menu Ready!', '🖱️');
+			}
+
+			if (btnTestContext && contextMenuMock) {
+				btnTestContext.addEventListener('click', () => openContext(320, 240));
+			}
+			codeContent.addEventListener('contextmenu', (e) => {
+				e.preventDefault();
+				openContext(e.clientX, e.clientY);
+			});
+
+			if (ctxSubmenuTrigger && ctxSubmenu) {
+				ctxSubmenuTrigger.addEventListener('mouseenter', () => ctxSubmenu.style.display = 'block');
+				ctxSubmenuTrigger.addEventListener('mouseleave', () => ctxSubmenu.style.display = 'none');
+			}
+			if (closeContext && contextMenuMock) {
+				closeContext.addEventListener('click', () => contextMenuMock.style.display = 'none');
+			}
+
+			// New Tab Test
+			let tabCounter = 1;
+			if (btnTestNewTab && tabsBar) {
+				btnTestNewTab.addEventListener('click', () => {
+					const newTab = document.createElement('div');
+					newTab.className = 'tab-item active';
+					newTab.innerHTML = `<span>⚡</span> cyber-script-${tabCounter++}.ts`;
+					document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+					tabsBar.appendChild(newTab);
+					showToast('New Tab Opened with Slide-in Animation!', '📑');
+				});
+			}
+
+			// Scroll Test
+			if (btnTestScroll) {
+				btnTestScroll.addEventListener('click', () => {
+					document.body.classList.add('kali-scrolling', 'kali-scrolling-down');
+					showToast('Scroll Down Momentum Pulse Triggered!', '📜');
+					setTimeout(() => {
+						document.body.classList.remove('kali-scrolling-down');
+						document.body.classList.add('kali-scrolling-up');
+						showToast('Scroll Up Momentum Pulse Triggered!', '📜');
+						setTimeout(() => {
+							document.body.classList.remove('kali-scrolling', 'kali-scrolling-up');
+						}, 400);
+					}, 400);
+				});
+			}
+
+			btnApplySmooth.addEventListener('click', () => {
+				if (vscode) {
+					vscode.postMessage({ command: 'enableSmoothAnimations' });
+				} else {
+					showToast('Smooth Caret & Scroll Animations Applied!', '⚡');
+				}
+			});
+
+			btnTriggerCaret.addEventListener('click', () => {
+				if (vscode) {
+					vscode.postMessage({ command: 'enableSmoothAnimations' });
+				} else {
+					showToast('Applied Smooth Cursor to VS Code Settings!', '✨');
+				}
+			});
+
+			btnCopyCss.addEventListener('click', () => {
+				if (vscode) {
+					vscode.postMessage({ command: 'copyCss' });
+				} else {
+					navigator.clipboard.writeText(`/* Kali Dark Red Animations */\n@keyframes kali-neon-pulse { ... }`);
+					showToast('CSS Animation Code Copied to Clipboard!', '📋');
+				}
+			});
+
+			// Listen to messages from extension backend
+			window.addEventListener('message', event => {
+				const message = event.data;
+				if (message.type === 'notification') {
+					showToast(message.text, message.icon || '⚡');
+				} else if (message.type === 'initSettings' && message.settings) {
+					const s = message.settings;
+					if (s.accentColor && accentHex && accentPicker) {
+						accentHex.value = s.accentColor;
+						accentPicker.value = s.accentColor;
+						applyAccentPreview(s.accentColor);
+						presetBtns.forEach(b => b.classList.toggle('selected', b.dataset.color === s.accentColor));
+					}
+					if (s.tabAnimationEffect && settingTabEffect)   settingTabEffect.value = s.tabAnimationEffect;
+					if (s.listAnimationEffect && settingListEffect) settingListEffect.value = s.listAnimationEffect;
+					if (s.sparkEffectType && settingSparkType)     settingSparkType.value = s.sparkEffectType;
+					if (s.folderAnimationEffect && settingFolderEffect)       settingFolderEffect.value = s.folderAnimationEffect;
+					if (s.accordionAnimationEffect && settingAccordionEffect) settingAccordionEffect.value = s.accordionAnimationEffect;
+					if (settingEnableAll && s.enableAnimations !== undefined) settingEnableAll.checked = s.enableAnimations;
+					if (settingSpark && s.enableSpark !== undefined) settingSpark.checked = s.enableSpark;
+					if (settingTabs && s.enableTabs !== undefined) settingTabs.checked = s.enableTabs;
+					if (setting3D && s.enable3D !== undefined) setting3D.checked = s.enable3D;
+					if (settingFolder && s.enableFolderAnimations !== undefined)       settingFolder.checked = s.enableFolderAnimations;
+					if (settingAccordion && s.enableAccordionAnimations !== undefined) settingAccordion.checked = s.enableAccordionAnimations;
+				}
+			});
+
+			// ==========================================
+			// 6. Custom Color Picker + Multiple Animation Options
+			// ==========================================
+			const accentPicker    = document.getElementById('accent-color-picker');
+			const accentHex       = document.getElementById('accent-color-hex');
+			const accentPreview   = document.getElementById('accent-preview');
+			const presetBtns      = document.querySelectorAll('.preset-btn');
+			const btnSaveSettings = document.getElementById('btn-save-settings');
+			const btnOpenSettings = document.getElementById('btn-open-settings');
+			const settingEnableAll= document.getElementById('setting-enable-all');
+			const settingSpark    = document.getElementById('setting-spark');
+			const settingTabs     = document.getElementById('setting-tabs');
+			const setting3D       = document.getElementById('setting-3d');
+
+			const settingTabEffect     = document.getElementById('setting-tab-effect');
+			const settingListEffect    = document.getElementById('setting-list-effect');
+			const settingSparkType     = document.getElementById('setting-spark-type');
+			const settingFolderEffect  = document.getElementById('setting-folder-effect');
+			const settingAccordionEffect = document.getElementById('setting-accordion-effect');
+			const btnPreviewTabEffect  = document.getElementById('btn-preview-tab-effect');
+			const btnPreviewListEffect = document.getElementById('btn-preview-list-effect');
+			const btnPreviewSparkType  = document.getElementById('btn-preview-spark-type');
+			const btnPreviewFolderEffect = document.getElementById('btn-preview-folder-effect');
+			const btnPreviewAccordionEffect = document.getElementById('btn-preview-accordion-effect');
+			const settingFolder        = document.getElementById('setting-folder');
+			const settingAccordion     = document.getElementById('setting-accordion');
+			const btnTestFolderAnim    = document.getElementById('btn-test-folder-anim');
+			const btnTestAccordionAnim = document.getElementById('btn-test-accordion-anim');
+
+			function applyAccentPreview(color) {
+				if (!accentPreview) return;
+				accentPreview.style.background = color;
+				accentPreview.style.boxShadow  = `0 0 12px ${color}80`;
+				// Update showcase UI accent vars live
+				document.documentElement.style.setProperty('--accent-red',    color);
+				document.documentElement.style.setProperty('--accent-bright',  color);
+				document.documentElement.style.setProperty('--accent-glow',    `${color}99`);
+				document.documentElement.style.setProperty('--accent-glow-strong', `${color}dd`);
+			}
+
+			if (accentPicker) {
+				accentPicker.addEventListener('input', (e) => {
+					const c = e.target.value;
+					if (accentHex) accentHex.value = c;
+					applyAccentPreview(c);
+					presetBtns.forEach(b => b.classList.toggle('selected', b.dataset.color === c));
+				});
+			}
+
+			if (accentHex) {
+				accentHex.addEventListener('input', (e) => {
+					const c = e.target.value.trim();
+					if (/^#[0-9a-fA-F]{6}$/.test(c)) {
+						if (accentPicker) accentPicker.value = c;
+						applyAccentPreview(c);
+						presetBtns.forEach(b => b.classList.toggle('selected', b.dataset.color === c));
+					}
+				});
+			}
+
+			presetBtns.forEach(btn => {
+				btn.addEventListener('click', () => {
+					const c = btn.dataset.color;
+					if (accentPicker) accentPicker.value = c;
+					if (accentHex)    accentHex.value    = c;
+					applyAccentPreview(c);
+					presetBtns.forEach(b => b.classList.remove('selected'));
+					btn.classList.add('selected');
+				});
+			});
+
+			// Mark initial preset
+			presetBtns.forEach(b => {
+				if (b.dataset.color === '#ff828f') b.classList.add('selected');
+			});
+
+			// Preview: Tab Open Animation
+			if (btnPreviewTabEffect) {
+				btnPreviewTabEffect.addEventListener('click', () => {
+					const chosen = settingTabEffect ? settingTabEffect.value : 'macos-maximize';
+					const animMap = {
+						'macos-maximize': 'macos-tab-zoom 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)',
+						'slide-smooth':   'tab-slide-smooth 0.24s cubic-bezier(0.16, 1, 0.3, 1)',
+						'elastic-pop':    'tab-elastic-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+						'fade-clean':     'tab-fade-clean 0.18s ease-out',
+						'none':           'none'
+					};
+					const activeTab = document.querySelector('.tabs-bar .tab-item.active');
+					if (activeTab) {
+						activeTab.style.animation = 'none';
+						activeTab.offsetHeight;
+						activeTab.style.animation = animMap[chosen] || 'macos-tab-zoom 0.28s ease';
+						showToast(`Previewing "${chosen}" Tab Animation!`, '📑');
+					}
+				});
+			}
+
+			// Preview: List Animation
+			if (btnPreviewListEffect) {
+				btnPreviewListEffect.addEventListener('click', () => {
+					const chosen = settingListEffect ? settingListEffect.value : '3d-flip';
+					const animMap = {
+						'3d-flip':      'list-3d-flip 0.26s cubic-bezier(0.16, 1, 0.3, 1)',
+						'slide-glide':  'list-slide-glide 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+						'pop-scale':    'list-pop-scale 0.24s cubic-bezier(0.34, 1.56, 0.64, 1)',
+						'fade-stagger': 'list-fade-stagger 0.2s ease-out',
+						'none':         'none'
+					};
+					const previewSection = document.querySelector('.features-section');
+					if (previewSection) {
+						previewSection.style.animation = 'none';
+						previewSection.offsetHeight;
+						previewSection.style.animation = animMap[chosen] || 'list-3d-flip 0.26s ease';
+						showToast(`Previewing "${chosen}" List Animation!`, '🗂️');
+					}
+				});
+			}
+
+			// Preview: Spark Burst
+			if (btnPreviewSparkType) {
+				btnPreviewSparkType.addEventListener('click', () => {
+					const chosen = settingSparkType ? settingSparkType.value : 'fire-crimson';
+					if (chosen === 'none') {
+						showToast('Sparks are disabled in this mode.', '⚪');
+						return;
+					}
+					createSparks(window.innerWidth / 2, window.innerHeight / 2, 28);
+					showToast(`Exploded "${chosen}" Sparks!`, '✨');
+				});
+			}
+
+			// Interactive Folder Expand/Collapse & Animation Preview
+			function triggerFolderEffect(folderEl, effectName) {
+				if (!folderEl) return;
+				const isExpanded = folderEl.classList.contains('expanded');
+				const targetState = !isExpanded;
+				const folderId = folderEl.dataset.folder;
+				const childrenEl = document.getElementById(`mock-children-${folderId}`);
+				const icon = folderEl.querySelector('.mock-folder-icon');
+
+				if (targetState) {
+					folderEl.classList.add('expanded');
+					if (childrenEl) {
+						childrenEl.style.display = 'block';
+						childrenEl.style.animation = 'mock-accordion-slide-down 0.2s cubic-bezier(0.16, 1, 0.3, 1)';
+					}
+					if (icon) {
+						icon.textContent = '📂';
+						const animMap = {
+							'macos-rotate-spring': 'mock-folder-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)',
+							'smooth-slide-glide':  'mock-folder-slide 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+							'elastic-expand':      'mock-folder-elastic 0.26s cubic-bezier(0.34, 1.56, 0.64, 1)',
+							'clean-fade':          'mock-folder-fade 0.18s ease-out',
+							'none':                'none'
+						};
+						icon.style.animation = 'none';
+						icon.offsetHeight;
+						icon.style.animation = animMap[effectName || (settingFolderEffect ? settingFolderEffect.value : 'macos-rotate-spring')] || 'mock-folder-pop 0.22s ease';
+					}
+				} else {
+					folderEl.classList.remove('expanded');
+					if (childrenEl) childrenEl.style.display = 'none';
+					if (icon) icon.textContent = '📁';
+				}
+			}
+
+			document.querySelectorAll('.mock-tree-row.folder-row').forEach(row => {
+				row.addEventListener('click', (e) => {
+					e.stopPropagation();
+					const eff = settingFolderEffect ? settingFolderEffect.value : 'macos-rotate-spring';
+					triggerFolderEffect(row, eff);
+				});
+			});
+
+			// Interactive Accordion Expand/Collapse & Animation Preview
+			function triggerAccordionEffect(headerEl, effectName) {
+				if (!headerEl) return;
+				const isExpanded = headerEl.classList.contains('expanded');
+				const targetState = !isExpanded;
+				const paneId = headerEl.dataset.pane;
+				const bodyEl = document.getElementById(`mock-body-${paneId}`);
+
+				if (targetState) {
+					headerEl.classList.add('expanded');
+					if (bodyEl) {
+						bodyEl.style.display = 'block';
+						bodyEl.style.animation = 'mock-accordion-slide-down 0.22s cubic-bezier(0.16, 1, 0.3, 1)';
+					}
+				} else {
+					headerEl.classList.remove('expanded');
+					if (bodyEl) bodyEl.style.display = 'none';
+				}
+			}
+
+			document.querySelectorAll('.mock-pane-header').forEach(header => {
+				header.addEventListener('click', () => {
+					const eff = settingAccordionEffect ? settingAccordionEffect.value : 'macos-spring-chevron';
+					triggerAccordionEffect(header, eff);
+				});
+			});
+
+			if (btnPreviewFolderEffect) {
+				btnPreviewFolderEffect.addEventListener('click', () => {
+					const chosen = settingFolderEffect ? settingFolderEffect.value : 'macos-rotate-spring';
+					const folderStyles = document.getElementById('mock-folder-styles');
+					if (folderStyles) triggerFolderEffect(folderStyles, chosen);
+					showToast(`Previewing "${chosen}" Folder Open Animation! 📂`, '📂');
+				});
+			}
+
+			if (btnTestFolderAnim) {
+				btnTestFolderAnim.addEventListener('click', () => {
+					const chosen = settingFolderEffect ? settingFolderEffect.value : 'macos-rotate-spring';
+					const folderStyles = document.getElementById('mock-folder-styles');
+					if (folderStyles) triggerFolderEffect(folderStyles, chosen);
+					showToast(`Testing "${chosen}" Folder Open/Close!`, '📂');
+				});
+			}
+
+			if (btnPreviewAccordionEffect) {
+				btnPreviewAccordionEffect.addEventListener('click', () => {
+					const chosen = settingAccordionEffect ? settingAccordionEffect.value : 'macos-spring-chevron';
+					const paneOutline = document.getElementById('mock-pane-outline');
+					if (paneOutline) triggerAccordionEffect(paneOutline, chosen);
+					showToast(`Previewing "${chosen}" Accordion Section Animation! 🔽`, '🔽');
+				});
+			}
+
+			if (btnTestAccordionAnim) {
+				btnTestAccordionAnim.addEventListener('click', () => {
+					const chosen = settingAccordionEffect ? settingAccordionEffect.value : 'macos-spring-chevron';
+					const paneOutline = document.getElementById('mock-pane-outline');
+					if (paneOutline) triggerAccordionEffect(paneOutline, chosen);
+					showToast(`Testing "${chosen}" Accordion Panes Animation!`, '🔽');
+				});
+			}
+
+			if (btnSaveSettings) {
+				btnSaveSettings.addEventListener('click', () => {
+					const color           = accentHex ? accentHex.value.trim() : '#ff828f';
+					const tabEffect       = settingTabEffect       ? settingTabEffect.value       : 'macos-maximize';
+					const listEffect      = settingListEffect      ? settingListEffect.value      : '3d-flip';
+					const sparkType       = settingSparkType       ? settingSparkType.value       : 'fire-crimson';
+					const folderEffect    = settingFolderEffect    ? settingFolderEffect.value    : 'macos-rotate-spring';
+					const accordionEffect = settingAccordionEffect ? settingAccordionEffect.value : 'macos-spring-chevron';
+
+					if (vscode) {
+						vscode.postMessage({
+							command: 'applySettings',
+							accentColor:              /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#ff828f',
+							enableAnimations:         settingEnableAll ? settingEnableAll.checked : true,
+							enableSpark:              settingSpark     ? settingSpark.checked     : true,
+							enableTabs:               settingTabs      ? settingTabs.checked      : true,
+							enable3D:                 setting3D        ? setting3D.checked        : true,
+							enableFolderAnimations:   settingFolder    ? settingFolder.checked    : true,
+							enableAccordionAnimations:settingAccordion ? settingAccordion.checked : true,
+							tabAnimationEffect:       tabEffect,
+							listAnimationEffect:      listEffect,
+							sparkEffectType:          sparkType,
+							folderAnimationEffect:    folderEffect,
+							accordionAnimationEffect: accordionEffect
+						});
+						showToast('Animation settings saved! Reload window to apply.', '✅');
+					} else {
+						showToast('Settings saved (preview mode — open in VS Code to apply).', '✅');
+					}
+				});
+			}
+
+			if (btnOpenSettings) {
+				btnOpenSettings.addEventListener('click', () => {
+					if (vscode) {
+						vscode.postMessage({ command: 'openSettings' });
+					} else {
+						showToast('Open VS Code Settings and search for "Kali Theme".', '⚙️');
+					}
+				});
+			}
+		</script>
+	</body>
+
+</html>

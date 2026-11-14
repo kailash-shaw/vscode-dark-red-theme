@@ -1,0 +1,581 @@
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║      Kali Theme — macOS Animation Suite                                  ║
+// ║      SOURCE: src/scss/kali-animations.scss                               ║
+// ║      Compiled → styles/kali-animations.css                               ║
+// ║                                                                          ║
+// ║  TAB OPEN  : macOS maximize zoom  (scale 0 → spring overshoot → 1)      ║
+// ║  TAB CLOSE : macOS minimize zoom  (scale 1 → 0 collapse)                ║
+// ║  LIST ROWS : Staggered pop-in with scale + fade                          ║
+// ║  SPARKS    : Injected by kali-animation-handler.ts (canvas particles)    ║
+// ║                                                                          ║
+// ║  ZERO color / background / border overrides — Kali palettes untouched.  ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+// ─── Design tokens ────────────────────────────────────────────────────────────
+$spring-overshoot:  cubic-bezier(0.34, 1.56, 0.64, 1);  // macOS spring with bounce
+$spring-clean:      cubic-bezier(0.16, 1,    0.3,  1);  // smooth, no overshoot
+$ease-in-hard:      cubic-bezier(0.55, 0,    1,    0.45); // fast minimize
+$ease-out-soft:     cubic-bezier(0.25, 1,    0.5,  1);
+
+$dur-editor-open:   320ms;
+$dur-editor-close:  220ms;
+$dur-tab-open:      280ms;
+$dur-tab-close:     180ms;
+$dur-tab-move:      220ms;
+$dur-palette:       240ms;
+$dur-list:          220ms;
+$dur-notify:        300ms;
+$dur-micro:         150ms;
+$dur-smooth:        280ms;
+
+// ─── CSS Custom Properties (also available to JS) ─────────────────────────────
+:root {
+  --kali-spring:        #{$spring-overshoot};
+  --kali-spring-clean:  #{$spring-clean};
+  --kali-ease-in:       #{$ease-in-hard};
+  --kali-ease-out:      #{$ease-out-soft};
+  --kali-dur-open:      #{$dur-editor-open};
+  --kali-dur-close:     #{$dur-editor-close};
+  --kali-dur-tab-open:  #{$dur-tab-open};
+  --kali-dur-tab-close: #{$dur-tab-close};
+  --kali-dur-tab-move:  #{$dur-tab-move};
+  --kali-dur-palette:   #{$dur-palette};
+  --kali-dur-list:      #{$dur-list};
+  --kali-dur-notify:    #{$dur-notify};
+  --kali-dur-micro:     #{$dur-micro};
+  --kali-dur-smooth:    #{$dur-smooth};
+}
+
+// ─── §0  Reduced motion ───────────────────────────────────────────────────────
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:        0.01ms !important;
+    animation-iteration-count: 1      !important;
+    transition-duration:       0.01ms !important;
+    scroll-behavior:           auto   !important;
+  }
+}
+
+// ─── §1  Editor pane — Smooth gentle entrance on file open / tab switch ───
+@keyframes kali-editor-maximize {
+  0%   { opacity: 0.85; transform: scale(0.99) translateY(2px); }
+  100% { opacity: 1;    transform: scale(1) translateY(0); }
+}
+
+.monaco-workbench .part.editor {
+  > .content .editor-group-container > .editor-container > .editor-instance,
+  .editor-instance {
+    animation: kali-editor-maximize 160ms $spring-clean;
+    transform-origin: center top;
+  }
+}
+
+@keyframes kali-watermark-maximize {
+  0%   { opacity: 0.85; transform: scale(0.99) translateY(2px); }
+  100% { opacity: 1;    transform: scale(1) translateY(0); }
+}
+.editor-group-watermark {
+  animation: kali-watermark-maximize 160ms $spring-clean;
+}
+
+// ─── §2  Tab pill — OPEN (macOS maximize from tab bar) ───────────────────────
+// .newTab added by kali-animation-handler.ts
+@keyframes kali-tab-maximize {
+  0%   { opacity: 0; transform: scaleX(0) scaleY(0.6); }
+  40%  { opacity: 1; transform: scaleX(1.08) scaleY(1.04); }
+  65%  {             transform: scaleX(0.96) scaleY(0.98); }
+  82%  {             transform: scaleX(1.02) scaleY(1.01); }
+  100% { opacity: 1; transform: scaleX(1) scaleY(1); }
+}
+
+.tabs-container > .tab.newTab {
+  transform-origin: left center !important;
+  animation: kali-tab-maximize $dur-tab-open $spring-overshoot both !important;
+  will-change: transform, opacity !important;
+}
+
+// ─── §3  Tab pill — CLOSE (macOS minimize into tab bar) ──────────────────────
+// .deletedTab added by kali-animation-handler.ts
+@keyframes kali-tab-minimize {
+  0%   { opacity: 1; transform: scaleX(1) scaleY(1);     max-width: 240px; }
+  25%  {             transform: scaleX(1.04) scaleY(1.02); }             // bounce
+  100% { opacity: 0; transform: scaleX(0) scaleY(0.4);   max-width: 0; min-width: 0; }
+}
+
+.tabs-container > .tab.deletedTab {
+  transform-origin: left center !important;
+  animation: kali-tab-minimize $dur-tab-close $ease-in-hard forwards !important;
+  pointer-events: none !important;
+  overflow:       hidden !important;
+  will-change:    transform, opacity !important;
+}
+
+// ─── §4  Tab sibling shift (opens to the right) ──────────────────────────────
+@keyframes kali-tab-shift-right {
+  from { transform: translateX(-24px); }
+  to   { transform: translateX(0); }
+}
+.tabs-container > .tab.moveRight {
+  animation: kali-tab-shift-right $dur-tab-move $ease-out-soft both !important;
+  z-index: 2 !important;
+}
+
+// ─── §5  Tab base hover / press ──────────────────────────────────────────────
+.tabs-container > .tab {
+  z-index: 2 !important;
+  transition: transform $dur-micro $spring-overshoot !important;
+
+  &:hover  { transform: translateY(-2px) scale(1.03) !important; }
+  &:active { transform: scale(0.95) translateY(1px) !important; }
+
+  .tab-actions {
+    transition: transform $dur-micro $spring-overshoot !important;
+  }
+  &:hover .tab-actions { transform: scale(1.12) !important; }
+
+  .tab-actions:hover  { transform: scale(1.22) !important; }
+  .tab-actions:active { transform: scale(0.78) !important; }
+}
+
+// ─── §6  Active tab indicator & Border Top Glow — Kali Dark ──────────────────
+.tabs-container > .tab.active {
+  position: relative !important;
+
+  // Subtle glowing bottom border
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 4px;
+    right: 4px;
+    height: 1.5px;
+    background: var(--kali-accent, #ff828f);
+    border-radius: 1px 1px 0 0;
+    box-shadow: 0 0 4px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 30%, transparent);
+    animation: kali-active-tab-glow 2.5s ease-in-out infinite alternate;
+    pointer-events: none !important;
+    transition: box-shadow 200ms ease !important;
+  }
+
+  // Subtle glowing top border (refined hairline)
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: var(--kali-accent, #ff828f);
+    border-radius: 0 0 1px 1px;
+    box-shadow: 0 0 5px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 35%, transparent);
+    animation: kali-active-tab-glow-top 2.5s ease-in-out infinite alternate;
+    pointer-events: none !important;
+    z-index: 5 !important;
+    transition: box-shadow 200ms ease !important;
+  }
+}
+
+@keyframes kali-active-tab-glow {
+  from { box-shadow: 0 0 2px 0.5px color-mix(in srgb, var(--kali-accent, #ff828f) 18%, transparent); }
+  to   { box-shadow: 0 0 5px 1px   color-mix(in srgb, var(--kali-accent, #ff828f) 35%, transparent); }
+}
+
+@keyframes kali-active-tab-glow-top {
+  from { box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--kali-accent, #ff828f) 20%, transparent); }
+  to   { box-shadow: 0 0 6px 1px   color-mix(in srgb, var(--kali-accent, #ff828f) 40%, transparent); }
+}
+
+// ─── §6b Tab Hover Glow Effects ───────────────────────────────────────────────
+.tabs-container > .tab.active:hover {
+  &::after {
+    box-shadow: 0 0 7px 1.5px color-mix(in srgb, var(--kali-accent, #ff828f) 50%, transparent) !important;
+  }
+  &::before {
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 45%, transparent) !important;
+  }
+}
+
+.tabs-container > .tab:not(.active):hover::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 1px;
+  background: color-mix(in srgb, var(--kali-accent, #ff828f) 45%, transparent);
+  border-radius: 0 0 1px 1px;
+  box-shadow: 0 0 3px color-mix(in srgb, var(--kali-accent, #ff828f) 25%, transparent);
+  pointer-events: none !important;
+  animation: kali-tab-hover-top 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kali-tab-hover-top {
+  from { opacity: 0; transform: scaleX(0.6); }
+  to   { opacity: 1; transform: scaleX(1);   }
+}
+  to   { box-shadow: 0 0 12px 3px #ff828f99; }
+}
+
+// ─── §7  Command palette — transform only, NO opacity ────────────────────────
+@keyframes kali-palette-open {
+  0%   { transform: translateY(-20px) scale(0.96); }
+  60%  { transform: translateY(2px) scale(1.01); }
+  100% { transform: translateY(0) scale(1); }
+}
+.quick-input-widget {
+  transform-origin: top center !important;
+  animation: kali-palette-open $dur-palette $spring-overshoot both !important;
+  will-change: transform !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter:         blur(20px) saturate(180%) !important;
+
+  .monaco-list-row {
+    transition: transform 100ms $spring-overshoot !important;
+    &:hover, &.focused { transform: translateX(5px) !important; }
+  }
+}
+
+// ─── §8  List rows — 3D Card Flip-In and Flip-Out ───────────────────────────
+@keyframes kali-list-flip-in {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-70deg) translateY(-8px);
+    transform-origin: top center;
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(600px) rotateX(10deg) translateY(1px);
+  }
+  85% {
+    transform: perspective(600px) rotateX(-3deg) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateX(0deg) translateY(0);
+    transform-origin: top center;
+  }
+}
+
+@keyframes kali-list-flip-out {
+  0% {
+    opacity: 1;
+    transform: perspective(600px) rotateX(0deg) translateY(0);
+    transform-origin: bottom center;
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(600px) rotateX(70deg) translateY(8px);
+    transform-origin: bottom center;
+  }
+}
+
+// Apply 3D Flip-In to all monaco list rows (Explorer, Quick Open, Search, Settings)
+.monaco-list-row:not(
+    .monaco-editor .overflowingContentWidgets .monaco-list-row,
+    .action-widget .monaco-list-row
+  ) {
+  animation: var(--kali-list-anim, kali-list-flip-in) $dur-list $spring-overshoot both !important;
+  transform-origin: top center !important;
+  transform-style: preserve-3d !important;
+  backface-visibility: hidden !important;
+}
+
+// ─── §8c Folder Open & Close Animations (File Explorer Trees) ────────────
+// Twistie chevron smooth spring rotation — animate only :before, never rotate the container
+.monaco-tl-twistie {
+  transform: translate(3px) !important;
+  transform-origin: center center !important;
+  overflow: visible !important;
+}
+
+.monaco-tl-twistie:before {
+  transition: transform 180ms $spring-overshoot !important;
+  transform-origin: center center !important;
+  display: inline-block !important;
+}
+
+// Ensure contents and folder icon are always layered cleanly above indent
+.monaco-tl-contents {
+  position: relative !important;
+  z-index: 2 !important;
+  overflow: visible !important;
+}
+
+// Folder Icon Keyframe Animations
+@keyframes kali-folder-pop {
+  0%   { transform: scale(0.88); }
+  60%  { transform: scale(1.15); }
+  85%  { transform: scale(0.98); }
+  100% { transform: scale(1);    }
+}
+
+@keyframes kali-folder-slide {
+  0%   { transform: translateX(-6px); opacity: 0.8; }
+  100% { transform: translateX(0);    opacity: 1;   }
+}
+
+@keyframes kali-folder-elastic {
+  0%   { transform: scale(0.75); }
+  50%  { transform: scale(1.2); }
+  75%  { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+@keyframes kali-folder-fade {
+  0%   { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+// Open folder icon animation — targets vscode-icons (.custom-icon) & Seti/native (.folder-icon::before)
+.monaco-list-row[aria-expanded="true"] .custom-icon,
+.monaco-list-row[aria-expanded="true"] .folder-icon::before,
+.monaco-list-row[aria-expanded="true"] .rootfolder-icon::before {
+  animation: var(--kali-folder-anim, kali-folder-pop) 220ms $spring-overshoot !important;
+  display: inline-block !important;
+  transform-origin: center center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+// ─── §8d Accordion Section Animations (Sidebar / Panel Panes) ──────────
+.pane-header {
+  transition: transform 160ms $spring-overshoot, background-color 160ms ease !important;
+  position: relative !important;
+
+  &:hover {
+    transform: translateX(3px) !important;
+  }
+
+  .codicon {
+    transition: transform 220ms $spring-overshoot !important;
+    transform-origin: center center !important;
+  }
+
+  &[aria-expanded="true"] .codicon-chevron-right,
+  &[aria-expanded="true"] .codicon-pane-header-expanded {
+    transform: rotate(90deg) !important;
+  }
+
+  &[aria-expanded="false"] .codicon-chevron-right,
+  &[aria-expanded="false"] .codicon-pane-header-expanded {
+    transform: rotate(0deg) !important;
+  }
+
+  &[aria-expanded="true"]::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    background: var(--kali-accent, #ff828f);
+    border-radius: 0 2px 2px 0;
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 40%, transparent);
+    animation: var(--kali-accordion-anim, kali-accordion-open-glow) 260ms $spring-overshoot both;
+    pointer-events: none !important;
+  }
+}
+
+@keyframes kali-accordion-open-glow {
+  0%   { opacity: 0; transform: scaleY(0); }
+  60%  { opacity: 1; transform: scaleY(1.15); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes kali-accordion-pulse {
+  0%   { opacity: 0; box-shadow: 0 0 0 0 transparent; }
+  50%  { opacity: 1; box-shadow: 0 0 10px 2px color-mix(in srgb, var(--kali-accent, #ff828f) 60%, transparent); }
+  100% { opacity: 1; box-shadow: 0 0 6px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 40%, transparent); }
+}
+
+@keyframes kali-accordion-elastic {
+  0%   { opacity: 0; transform: scaleY(0.4); }
+  60%  { opacity: 1; transform: scaleY(1.25); }
+  85%  { transform: scaleY(0.95); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes kali-accordion-fade {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.split-view-view:has(.pane-header[aria-expanded="true"]) .pane-body {
+  animation: var(--kali-accordion-body-anim, kali-accordion-slide-down) $dur-open $spring-clean both !important;
+}
+
+@keyframes kali-accordion-slide-down {
+  0%   { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+// Staggered flip-in cascade for visible rows
+.monaco-list-rows .monaco-list-row:nth-child(1) { animation-delay: 0ms !important; }
+.monaco-list-rows .monaco-list-row:nth-child(2) { animation-delay: 20ms !important; }
+.monaco-list-rows .monaco-list-row:nth-child(3) { animation-delay: 40ms !important; }
+.monaco-list-rows .monaco-list-row:nth-child(4) { animation-delay: 60ms !important; }
+.monaco-list-rows .monaco-list-row:nth-child(5) { animation-delay: 80ms !important; }
+.monaco-list-rows .monaco-list-row:nth-child(6) { animation-delay: 100ms !important; }
+.monaco-list-rows .monaco-list-row:nth-child(7) { animation-delay: 120ms !important; }
+.monaco-list-rows .monaco-list-row:nth-child(8) { animation-delay: 140ms !important; }
+
+// Interactive 3D tilt on hover and smooth transition
+.monaco-list-row:not(.code-cell-row) {
+  transition: transform 160ms $spring-overshoot, opacity 160ms ease !important;
+  &:hover {
+    transform: perspective(600px) rotateX(-4deg) translateX(4px) scale(1.01) !important;
+  }
+  &.focused, &.selected {
+    transform: perspective(600px) rotateX(0deg) translateX(3px) !important;
+  }
+}
+
+// ─── §9  Smooth-Mode layout transitions ──────────────────────────────────────
+.monaco-workbench:not(
+    .monaco-workbench:has(.monaco-sash.active),
+    .monaco-workbench:has(iframe)
+  ) {
+  .split-view-view,
+  .editor-actions,
+  .minimap,
+  .content,
+  .monaco-breadcrumbs,
+  .overflow-guard,
+  .monaco-scrollable-element,
+  .panel,
+  .title {
+    transition-property: top, left, width, height !important;
+    transition-duration: $dur-smooth !important;
+    transition-timing-function: $ease-out-soft !important;
+  }
+}
+
+// ─── §10  File Explorer — Finder-style hover ─────────────────────────────────
+.monaco-workbench .part.sidebar .monaco-list-row {
+  transition: transform 120ms $spring-overshoot !important;
+  &:hover    { transform: translateX(3px) !important; }
+  &:active   { transform: scale(0.97) translateX(3px) !important; }
+  &.selected { transform: translateX(2px) !important; }
+}
+
+// ─── §11  Dialogs, notifications ─────────────────────────────────────────────
+@keyframes kali-sheet-open {
+  0%   { opacity: 0; transform: scale(0.80) translateY(-24px); }
+  60%  { opacity: 1; transform: scale(1.03) translateY(2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.monaco-dialog-box {
+  animation: kali-sheet-open 280ms $spring-overshoot both !important;
+  transform-origin: top center !important;
+}
+
+@keyframes kali-notify-spring {
+  0%   { opacity: 0; transform: translateX(60px) scale(0.9); }
+  55%  { opacity: 1; transform: translateX(-6px) scale(1.02); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.notifications-toasts .notification-toast {
+  animation: kali-notify-spring $dur-notify $spring-overshoot both !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  backdrop-filter:         blur(16px) saturate(160%) !important;
+}
+
+// ─── §12  Find & Replace widget (Ctrl+F / Ctrl+H) ──────────────────────────
+@keyframes kali-find-open {
+  from { opacity: 0; transform: translateY(-16px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.monaco-editor .find-widget.visible {
+  animation: kali-find-open 200ms $spring-overshoot !important;
+  transform-origin: top right !important;
+}
+
+.monaco-editor .find-widget:not(.visible) {
+  animation: none !important;
+  transform: translateY(calc(-100% - 12px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+// Close button and controls in Find / Replace widget — 1-click immediate response
+.monaco-editor .find-widget > .button.codicon-widget-close,
+.monaco-editor .find-widget .codicon-widget-close,
+.monaco-editor .find-widget .button[aria-label*="Close"],
+.monaco-editor .find-widget .button[title*="Close"] {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 100 !important;
+  transform: none !important;
+  transition: opacity 100ms ease, background-color 100ms ease !important;
+}
+
+.monaco-editor .find-widget > .button.codicon-widget-close:hover,
+.monaco-editor .find-widget .codicon-widget-close:hover {
+  filter: brightness(1.25) !important;
+}
+
+// ─── §13  Context menus & Floating Overlays — ZERO transform protection ──
+.context-view,
+.monaco-menu-container,
+.monaco-menu,
+.monaco-submenu,
+.monaco-menu .monaco-action-bar,
+.monaco-menu .monaco-action-bar .action-item,
+.monaco-menu .monaco-action-bar .action-item.has-submenu,
+.monaco-hover,
+.monaco-editor-hover,
+.overflowingContentWidgets,
+.overflowingContentWidgets > *,
+.monaco-editor .suggest-widget,
+.monaco-editor .parameter-hints-widget {
+  transform:  none !important;
+}
+
+// ─── §14  Micro-interactions ─────────────────────────────────────────────────
+.activitybar .action-item {
+  transition: transform $dur-micro $spring-overshoot !important;
+  &:hover  { transform: scale(1.16) !important; }
+  &:active { transform: scale(0.88) !important; }
+}
+
+// Editor hover popup: pure opacity fade, ZERO transform to preserve pixel positioning
+@keyframes kali-hover-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.monaco-hover:not(.hidden) {
+  animation: kali-hover-fade 120ms ease-out both !important;
+  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+  backdrop-filter:         blur(12px) saturate(160%) !important;
+}
+
+.lightBulbWidget { transition: top 180ms $ease-out-soft !important; }
+.action-label    { transition: color 180ms ease !important; }
+
+.monaco-scrollable-element > .scrollbar > .slider {
+  transition: width 120ms ease, height 120ms ease, transform 120ms $spring-overshoot !important;
+  &:hover, &.active { transform: scale(1.08) !important; }
+}
+
+.pane-header {
+  transition: transform 140ms $spring-overshoot !important;
+  &:hover { transform: translateX(2px) !important; }
+}
+
+.monaco-breadcrumb-item {
+  transition: transform 120ms $spring-overshoot !important;
+  &:hover { transform: translateY(-1px) !important; }
+}
+
+.editor-actions .action-item {
+  transition: transform 130ms $spring-overshoot !important;
+  &:hover  { transform: scale(1.14) !important; }
+  &:active { transform: scale(0.86) !important; }
+}
+
+// ─── §15  Fluid caret ────────────────────────────────────────────────────────
+.monaco-editor .cursors-layer .cursor {
+  transition: top 0.07s $spring-overshoot, left 0.07s $spring-overshoot !important;
+}
+

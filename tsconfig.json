@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "module": "none",
+    "lib": ["ES2018", "DOM"],
+    "outDir": "./styles",
+    "rootDir": "./src/handlers",
+    "strict": true,
+    "removeComments": false,
+    "sourceMap": false,
+    "declaration": false,
+    "noEmitOnError": true
+  },
+  "include": ["src/handlers/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+

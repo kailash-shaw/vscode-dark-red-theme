@@ -1,8 +1,8 @@
 {
   "name": "vscode-dark-red-theme",
   "displayName": "Kali Theme",
-  "description": "This is the vs code dark theme. You like to enjoy it. Thanks",
-  "version": "0.31.0",
+  "description": "Kali Dark Red theme with macOS-inspired window & file open transitions, fluid caret glide, and interactive animation studio.",
+  "version": "0.33.0",
   "publisher": "vscode-dark-red-theme",
   "repository": {
     "type": "git",
@@ -25,21 +25,145 @@
     "red dark theme",
     "theme",
     "dark theme",
+    "animations",
+    "neon glow",
+    "smooth caret",
+    "cyberpunk",
+    "smooth animations",
     "Kali vs code theme",
     "vs code theme",
     "red theme",
     "red theme dark",
-    "dark red theme",
-    "red dark  theme",
     "vscode-dark-red-theme"
   ],
   "engines": {
     "vscode": "^1.94.0"
   },
   "categories": [
-    "Themes"
+    "Themes",
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
   ],
   "contributes": {
+    "configuration": {
+      "title": "Kali Theme",
+      "properties": {
+        "kaliTheme.smoothAnimations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable smooth caret and fluid animations"
+        },
+        "kaliTheme.neonGlow": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable neon glow effect on active elements"
+        },
+        "kaliTheme.enableAnimations": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Master switch** — enable or disable all Kali UI animations (tab zoom, editor maximize, sparks, list flip). Requires window reload after change."
+        },
+        "kaliTheme.enableSparkEffect": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable the **particle spark** effect when clicking in the editor area."
+        },
+        "kaliTheme.enableTabAnimations": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable macOS-style **tab zoom** animations when opening/closing tabs."
+        },
+        "kaliTheme.enable3DFlipList": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable the **3D card flip-in** animation for sidebar list rows."
+        },
+        "kaliTheme.accentColor": {
+          "type": "string",
+          "default": "#ff828f",
+          "markdownDescription": "**Accent color** used for spark particles and active tab glow. Enter any valid CSS hex color (e.g. `#ff828f`, `#a27ef5`). Requires running **Kali Theme: Apply Settings & Reload** after changing."
+        },
+        "kaliTheme.tabAnimationEffect": {
+          "type": "string",
+          "enum": ["macos-maximize", "slide-smooth", "elastic-pop", "fade-clean", "none"],
+          "enumDescriptions": [
+            "macOS Sequoia zoom & spring overshoot bounce",
+            "Smooth horizontal slide-in from left",
+            "Elastic center pop-in with bounce",
+            "Clean minimal opacity fade",
+            "Disable tab opening animation"
+          ],
+          "default": "macos-maximize",
+          "markdownDescription": "Choose the **Tab opening animation effect**."
+        },
+        "kaliTheme.listAnimationEffect": {
+          "type": "string",
+          "enum": ["3d-flip", "slide-glide", "pop-scale", "fade-stagger", "none"],
+          "enumDescriptions": [
+            "Cyberpunk 3D perspective card flip-in",
+            "Smooth horizontal glide-in from left",
+            "Modern zoom pop-in",
+            "Staggered cascade fade-in",
+            "Disable list row animation"
+          ],
+          "default": "3d-flip",
+          "markdownDescription": "Choose the **List & explorer animation effect**."
+        },
+        "kaliTheme.sparkEffectType": {
+          "type": "string",
+          "enum": ["fire-crimson", "electric-cyber", "golden-star", "rainbow-neon", "subtle-glow", "none"],
+          "enumDescriptions": [
+            "Kali Crimson Fire (neon red, pink, ruby)",
+            "Electric Cyber (cyan, electric blue, purple)",
+            "Golden Starburst (gold twinkling stars)",
+            "Rainbow Neon (vibrant multi-color explosion)",
+            "Subtle Ambient Glow (soft floating light motes)",
+            "Disable spark particle effects"
+          ],
+          "default": "fire-crimson",
+          "markdownDescription": "Choose the **Particle spark effect** style when clicking in the editor."
+        },
+        "kaliTheme.folderAnimationEffect": {
+          "type": "string",
+          "enum": ["macos-rotate-spring", "smooth-slide-glide", "elastic-expand", "clean-fade", "none"],
+          "enumDescriptions": [
+            "macOS Spring Twistie rotation & folder pop",
+            "Smooth horizontal slide-in with cascade reveal",
+            "Elastic pop and accent bloom",
+            "Minimal clean fade",
+            "Disable folder animations"
+          ],
+          "default": "macos-rotate-spring",
+          "markdownDescription": "Choose the **Folder open & close animation effect** in Explorer."
+        },
+        "kaliTheme.accordionAnimationEffect": {
+          "type": "string",
+          "enum": ["macos-spring-chevron", "glow-pulse-slide", "elastic-snap", "clean-fade", "none"],
+          "enumDescriptions": [
+            "macOS Spring Chevron rotation & card indicator",
+            "Neon glow pulse & slide-down reveal",
+            "Elastic snap and settle bounce",
+            "Minimal clean fade",
+            "Disable accordion animations"
+          ],
+          "default": "macos-spring-chevron",
+          "markdownDescription": "Choose the **Accordion section animation effect** in sidebar panes."
+        },
+        "kaliTheme.enableFolderAnimations": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable or disable folder expand/collapse animations in the file explorer."
+        },
+        "kaliTheme.enableAccordionAnimations": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable or disable accordion pane header expand/collapse animations."
+        }
+      }
+    },
     "themes": [
       {
         "label": "Kali Dark",
@@ -56,6 +180,49 @@
         "uiTheme": "vs-dark",
         "path": "./themes/red_theme_default_dark-color-theme.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "kaliTheme.openShowcase",
+        "title": "Open Animation Studio & Live Preview",
+        "category": "Kali Theme",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "kaliTheme.installAnimations",
+        "title": "Install UI Animations & Transitions",
+        "category": "Kali Theme"
+      },
+      {
+        "command": "kaliTheme.uninstallAnimations",
+        "title": "Uninstall UI Animations & Transitions",
+        "category": "Kali Theme"
+      },
+      {
+        "command": "kaliTheme.enableSmoothAnimations",
+        "title": "Enable Smooth Caret Glide",
+        "category": "Kali Theme"
+      },
+      {
+        "command": "kaliTheme.disableSmoothAnimations",
+        "title": "Reset Animations to VS Code Default",
+        "category": "Kali Theme"
+      },
+      {
+        "command": "kaliTheme.applySettings",
+        "title": "Apply Settings & Reload Animations",
+        "category": "Kali Theme"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "kaliTheme.openShowcase" },
+        { "command": "kaliTheme.installAnimations" },
+        { "command": "kaliTheme.uninstallAnimations" },
+        { "command": "kaliTheme.enableSmoothAnimations" },
+        { "command": "kaliTheme.disableSmoothAnimations" },
+        { "command": "kaliTheme.applySettings" }
+      ]
+    }
   }
 }
