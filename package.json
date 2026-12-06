@@ -2,7 +2,7 @@
   "name": "vscode-dark-red-theme",
   "displayName": "Kali Theme",
   "description": "Kali Dark Red theme with macOS-inspired window & file open transitions, fluid caret glide, and interactive animation studio.",
-  "version": "0.33.0",
+  "version": "0.33.1",
   "publisher": "vscode-dark-red-theme",
   "repository": {
     "type": "git",
@@ -109,7 +109,13 @@
         },
         "kaliTheme.tabAnimationEffect": {
           "type": "string",
-          "enum": ["macos-maximize", "slide-smooth", "elastic-pop", "fade-clean", "none"],
+          "enum": [
+            "macos-maximize",
+            "slide-smooth",
+            "elastic-pop",
+            "fade-clean",
+            "none"
+          ],
           "enumDescriptions": [
             "macOS Sequoia zoom & spring overshoot bounce",
             "Smooth horizontal slide-in from left",
@@ -122,7 +128,13 @@
         },
         "kaliTheme.listAnimationEffect": {
           "type": "string",
-          "enum": ["3d-flip", "slide-glide", "pop-scale", "fade-stagger", "none"],
+          "enum": [
+            "3d-flip",
+            "slide-glide",
+            "pop-scale",
+            "fade-stagger",
+            "none"
+          ],
           "enumDescriptions": [
             "Cyberpunk 3D perspective card flip-in",
             "Smooth horizontal glide-in from left",
@@ -135,7 +147,14 @@
         },
         "kaliTheme.sparkEffectType": {
           "type": "string",
-          "enum": ["fire-crimson", "electric-cyber", "golden-star", "rainbow-neon", "subtle-glow", "none"],
+          "enum": [
+            "fire-crimson",
+            "electric-cyber",
+            "golden-star",
+            "rainbow-neon",
+            "subtle-glow",
+            "none"
+          ],
           "enumDescriptions": [
             "Kali Crimson Fire (neon red, pink, ruby)",
             "Electric Cyber (cyan, electric blue, purple)",
@@ -149,7 +168,13 @@
         },
         "kaliTheme.folderAnimationEffect": {
           "type": "string",
-          "enum": ["macos-rotate-spring", "smooth-slide-glide", "elastic-expand", "clean-fade", "none"],
+          "enum": [
+            "macos-rotate-spring",
+            "smooth-slide-glide",
+            "elastic-expand",
+            "clean-fade",
+            "none"
+          ],
           "enumDescriptions": [
             "macOS Spring Twistie rotation & folder pop",
             "Smooth horizontal slide-in with cascade reveal",
@@ -162,7 +187,13 @@
         },
         "kaliTheme.accordionAnimationEffect": {
           "type": "string",
-          "enum": ["macos-spring-chevron", "glow-pulse-slide", "elastic-snap", "clean-fade", "none"],
+          "enum": [
+            "macos-spring-chevron",
+            "glow-pulse-slide",
+            "elastic-snap",
+            "clean-fade",
+            "none"
+          ],
           "enumDescriptions": [
             "Spring chevron rotation with active-pane glow",
             "Neon glow pulse & slide-down reveal",
@@ -237,12 +268,24 @@
     ],
     "menus": {
       "commandPalette": [
-        { "command": "kaliTheme.openShowcase" },
-        { "command": "kaliTheme.installAnimations" },
-        { "command": "kaliTheme.uninstallAnimations" },
-        { "command": "kaliTheme.enableSmoothAnimations" },
-        { "command": "kaliTheme.disableSmoothAnimations" },
-        { "command": "kaliTheme.applySettings" }
+        {
+          "command": "kaliTheme.openShowcase"
+        },
+        {
+          "command": "kaliTheme.installAnimations"
+        },
+        {
+          "command": "kaliTheme.uninstallAnimations"
+        },
+        {
+          "command": "kaliTheme.enableSmoothAnimations"
+        },
+        {
+          "command": "kaliTheme.disableSmoothAnimations"
+        },
+        {
+          "command": "kaliTheme.applySettings"
+        }
       ]
     }
   }
