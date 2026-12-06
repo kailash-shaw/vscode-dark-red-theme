@@ -6,14 +6,9 @@
  *
  * Features:
  *  1. macOS maximize/minimize tab animations via MutationObserver
- *  2. Re-trigger editor animate on EVERY tab switch (not just first open)
- *  3. Spark particle effect on click anywhere in editor
+ *  2. Lightweight spark particle effect on click in the editor
  *  4. Split-view awareness
  */
-
-// ─── Timing constants (must match --kali-dur-* in kali-animations.scss) ──────
-const TAB_CLOSE_MS   = 180;
-const EDITOR_OPEN_MS = 320;
 
 // ─── Spark colors (Kali Dark palette) ─────────────────────────────────────────
 const SPARK_COLORS: string[] = [
@@ -29,31 +24,29 @@ const SPARK_COLORS: string[] = [
 
 function waitForElements(
   selector: string,
-  fn: (els: NodeListOf<Element>) => void,
-  rate = 12
+  fn: (els: Element[]) => void
 ): void {
-  const id = setInterval(() => {
-    const els = document.querySelectorAll(selector);
-    if (els.length > 0) {
-      clearInterval(id);
-      fn(els);
+  const existing = Array.from(document.querySelectorAll(selector));
+  if (existing.length > 0) {
+    fn(existing);
+    return;
+  }
+
+  const observer = new MutationObserver((mutations) => {
+    const found = new Set<Element>();
+    for (const mutation of mutations) {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType !== 1) return;
+        const element = node as Element;
+        if (element.matches(selector)) found.add(element);
+        element.querySelectorAll(selector).forEach((match) => found.add(match));
+      });
     }
-  }, rate);
-}
-
-/** Force CSS animation restart on an element, then release transform when finished */
-function restartAnimation(el: HTMLElement): void {
-  el.style.animation = 'none';
-  el.style.transform = 'none';
-  void el.offsetWidth; // reflow
-  el.style.animation = '';
-
-  const onEnd = () => {
-    el.style.transform = 'none';
-    el.style.animation = 'none';
-    el.removeEventListener('animationend', onEnd);
-  };
-  el.addEventListener('animationend', onEnd);
+    if (found.size === 0) return;
+    observer.disconnect();
+    fn(Array.from(found));
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 }
 
 // ─── §1  Tab Maximize / Minimize Observer ─────────────────────────────────────
@@ -68,22 +61,22 @@ function initTabsHandler(): void {
   };
 
   const tabsObserver = new MutationObserver((mutations) => {
-    let added: Node | null   = null;
-    let removed: Node | null = null;
+    let added: HTMLElement | null = null;
     const updated: Element[] = [];
 
     for (const mutation of mutations) {
       const target = mutation.target as HTMLElement;
       const inContainer =
-        target.className === 'tabs-container' ||
-        target.parentElement?.className === 'tabs-container';
+        target.classList.contains('tabs-container') ||
+        target.parentElement?.classList.contains('tabs-container');
       if (!inContainer) continue;
 
       if (mutation.type === 'childList') {
-        if (mutation.addedNodes.length > 0)   added   = mutation.addedNodes[0];
-        if (mutation.removedNodes.length > 0) {
-          const node = mutation.removedNodes[0] as HTMLElement;
-          if (!node.classList?.contains('deletedTab')) removed = node;
+        for (let i = 0; i < mutation.addedNodes.length; i++) {
+          const node = mutation.addedNodes[i];
+          if (node.nodeType !== 1) continue;
+          const element = node as HTMLElement;
+          if (element.classList.contains('tab')) added = element;
         }
       } else if (mutation.type === 'attributes') {
         if (mutation.attributeName !== 'aria-label') continue;
@@ -92,37 +85,10 @@ function initTabsHandler(): void {
       }
     }
 
-    if (!added && !removed && updated.length === 0) return;
+    if (!added && updated.length === 0) return;
 
-    const tabs = document.querySelectorAll<HTMLElement>('.tabs-container > .tab');
-    tabs.forEach((tab) => {
-      tab.classList.remove('newTab', 'moveLeft', 'moveRight');
-      void tab.offsetWidth; // force reflow → restart animation
-    });
-
-    // TAB OPENED
-    if (added && updated.length > 0) {
-      (updated[0] as HTMLElement).classList.add('newTab');
-      for (let i = 1; i < updated.length; i++) {
-        (updated[i] as HTMLElement).classList.add('moveRight');
-      }
-    }
-
-    // TAB CLOSED — re-insert ghost element so close animation is visible
-    if (removed) {
-      const container = (mutations[0]?.target as HTMLElement)?.closest?.('.tabs-container') as HTMLElement | null
-        ?? (mutations[0]?.target?.className === 'tabs-container' ? mutations[0].target as HTMLElement : null);
-
-      if (container) {
-        const ghost = removed as HTMLElement;
-        ghost.classList.add('deletedTab');
-        const firstTab = container.querySelector<HTMLElement>('.tab:not(.deletedTab)');
-        firstTab ? container.insertBefore(ghost, firstTab) : container.appendChild(ghost);
-        setTimeout(() => ghost.parentNode?.removeChild(ghost), TAB_CLOSE_MS + 60);
-      }
-
-      updated.forEach((tab) => (tab as HTMLElement).classList.add('moveLeft'));
-    }
+    if (added) added.classList.add('newTab');
+    else if (updated.length > 0) (updated[0] as HTMLElement).classList.add('newTab');
   });
 
   waitForElements('.tabs-container', (containers) => {
@@ -146,64 +112,6 @@ function initTabsHandler(): void {
   });
 }
 
-// ─── §2  Re-trigger editor animation on EVERY tab switch ─────────────────────
-// VS Code reuses editor-instance elements. The CSS animation only plays once
-// on creation. We watch for tab aria-selected changes and restart the animation
-// on the currently visible editor-instance.
-
-function initEditorSwitchAnimation(): void {
-  const switchObserver = new MutationObserver((mutations) => {
-    for (const mutation of mutations) {
-      if (
-        mutation.type === 'attributes' &&
-        mutation.attributeName === 'aria-selected' &&
-        (mutation.target as HTMLElement).getAttribute('aria-selected') === 'true'
-      ) {
-        // Small delay to let VS Code swap the editor content first
-        setTimeout(() => {
-          // Find ALL visible .editor-instance elements and replay their animation
-          document.querySelectorAll<HTMLElement>('.editor-instance').forEach((instance) => {
-            const container = instance.closest<HTMLElement>('.editor-container');
-            if (!container) return;
-            // Only animate the visible (non-hidden) one
-            const isHidden =
-              container.style.display === 'none' ||
-              container.style.visibility === 'hidden' ||
-              container.classList.contains('hidden') ||
-              container.closest<HTMLElement>('.editor-group-container')?.classList.contains('empty');
-            if (isHidden) return;
-            restartAnimation(instance);
-          });
-        }, 20);
-        break;
-      }
-    }
-  });
-
-  // Observe all tabs for aria-selected changes
-  waitForElements('.tabs-container > .tab', (tabs) => {
-    tabs.forEach((tab) =>
-      switchObserver.observe(tab, { attributes: true, attributeFilter: ['aria-selected'] })
-    );
-  });
-
-  // Also watch future tabs
-  const tabContainerObserver = new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      m.addedNodes.forEach((node) => {
-        if ((node as HTMLElement).classList?.contains('tab')) {
-          switchObserver.observe(node, { attributes: true, attributeFilter: ['aria-selected'] });
-        }
-      });
-    }
-  });
-
-  waitForElements('.tabs-container', (containers) => {
-    containers.forEach((c) =>
-      tabContainerObserver.observe(c, { childList: true })
-    );
-  });
-}
 
 // ─── §3  Spark / Click particle effect ────────────────────────────────────────
 
@@ -221,7 +129,7 @@ interface Particle {
 function createSpark(originX: number, originY: number): void {
   const canvas  = document.createElement('canvas');
   const ctx     = canvas.getContext('2d')!;
-  const SIZE    = 160;
+  const SIZE    = 96;
   canvas.width  = SIZE;
   canvas.height = SIZE;
   canvas.style.cssText = `
@@ -234,19 +142,19 @@ function createSpark(originX: number, originY: number): void {
   `;
   document.body.appendChild(canvas);
 
-  const count = 10 + Math.floor(Math.random() * 6); // 10–15 sparks
+  const count = 6;
   const particles: Particle[] = Array.from({ length: count }, () => {
     const angle  = Math.random() * Math.PI * 2;
-    const speed  = 1.5 + Math.random() * 3.5;
+    const speed  = 1 + Math.random() * 2;
     return {
       x:      SIZE / 2,
       y:      SIZE / 2,
       vx:     Math.cos(angle) * speed,
       vy:     Math.sin(angle) * speed,
       alpha:  1,
-      radius: 1.5 + Math.random() * 2.5,
+      radius: 1 + Math.random() * 1.5,
       color:  SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
-      decay:  0.03 + Math.random() * 0.04,
+      decay:  0.22 + Math.random() * 0.02,
     };
   });
 
@@ -266,13 +174,9 @@ function createSpark(originX: number, originY: number): void {
       ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
       ctx.fillStyle   = p.color;
       ctx.globalAlpha = p.alpha;
-      // Glow
-      ctx.shadowBlur  = 6;
-      ctx.shadowColor = p.color;
       ctx.fill();
-      ctx.shadowBlur  = 0;
-      ctx.globalAlpha = 1;
     }
+    ctx.globalAlpha = 1;
     if (alive) {
       rafId = requestAnimationFrame(draw);
     } else {
@@ -284,8 +188,11 @@ function createSpark(originX: number, originY: number): void {
 }
 
 function initSparkEffect(): void {
-  // Listen on the whole workbench so it fires everywhere in the editor
+  let lastSparkAt = 0;
   document.addEventListener('mousedown', (e: MouseEvent) => {
+    const now = performance.now();
+    if (now - lastSparkAt < 100) return;
+    lastSparkAt = now;
     const target = e.target as HTMLElement | null;
     if (!target) return;
     const el = target.nodeType === 1 ? target : target.parentElement;
@@ -312,19 +219,136 @@ function initSparkEffect(): void {
   }, { passive: true, capture: true });
 }
 
+interface WorkbenchEffectsSettings {
+  enableAnimations?: boolean;
+  enableCyberScanlines?: boolean;
+  enableMatrixDigitalRain?: boolean;
+  enableTypeToSpark?: boolean;
+  neonGlow?: boolean;
+}
+
+function initWorkbenchEffects(settings: WorkbenchEffectsSettings): void {
+  if (settings.enableCyberScanlines !== true &&
+      settings.neonGlow !== true &&
+      settings.enableMatrixDigitalRain !== true &&
+      settings.enableTypeToSpark !== true) return;
+  const matrixStates = new Map<HTMLElement, { canvas: HTMLCanvasElement; timer: number }>();
+
+  function stopMatrix(editor: HTMLElement): void {
+    const state = matrixStates.get(editor);
+    if (!state) return;
+    window.clearInterval(state.timer);
+    state.canvas.remove();
+    matrixStates.delete(editor);
+  }
+
+  function startMatrix(editor: HTMLElement): void {
+    if (matrixStates.has(editor)) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'kali-matrix-rain';
+    editor.appendChild(canvas);
+    const canvasContext = canvas.getContext('2d', { alpha: true });
+    if (!canvasContext) {
+      canvas.remove();
+      return;
+    }
+    const ctx: CanvasRenderingContext2D = canvasContext;
+
+    let drops: number[] = [];
+    let width = 0;
+    let height = 0;
+    function draw(): void {
+      if (document.hidden || !editor.isConnected) return;
+      const rect = editor.getBoundingClientRect();
+      const nextWidth = Math.max(1, Math.floor(rect.width / 2));
+      const nextHeight = Math.max(1, Math.floor(rect.height / 2));
+      if (nextWidth !== width || nextHeight !== height) {
+        width = nextWidth;
+        height = nextHeight;
+        canvas.width = width;
+        canvas.height = height;
+        drops = Array.from({ length: Math.ceil(width / 10) }, () => Math.random() * height);
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = '9px monospace';
+      for (let column = 0; column < drops.length; column++) {
+        const x = column * 10;
+        for (let tail = 0; tail < 4; tail++) {
+          const y = (drops[column] - tail * 10 + height) % height;
+          ctx.globalAlpha = 0.26 - tail * 0.05;
+          ctx.fillStyle = tail === 0 ? '#c8ffd2' : '#42ff72';
+          ctx.fillText(String.fromCharCode(0x30a0 + Math.floor(Math.random() * 96)), x, y);
+        }
+        drops[column] += 2;
+        if (drops[column] > height + 40) drops[column] = 0;
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const timer = window.setInterval(draw, 120);
+    matrixStates.set(editor, { canvas, timer });
+    draw();
+  }
+
+  function configureEditor(editor: HTMLElement): void {
+    editor.classList.toggle('kali-cyber-scanlines', settings.enableCyberScanlines === true);
+    editor.classList.toggle('kali-neon-glow', settings.neonGlow === true);
+    if (settings.enableMatrixDigitalRain === true) startMatrix(editor);
+    else stopMatrix(editor);
+  }
+
+  function visitEditors(node: Node, callback: (editor: HTMLElement) => void): void {
+    if (!(node instanceof HTMLElement)) return;
+    if (node.matches('.monaco-editor')) callback(node);
+    node.querySelectorAll<HTMLElement>('.monaco-editor').forEach(callback);
+  }
+
+  document.querySelectorAll<HTMLElement>('.monaco-editor').forEach(configureEditor);
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => visitEditors(node, configureEditor));
+      mutation.removedNodes.forEach((node) => visitEditors(node, stopMatrix));
+    });
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  if (settings.enableTypeToSpark === true) {
+    let lastTypeSparkAt = 0;
+    document.addEventListener('beforeinput', (event: InputEvent) => {
+      if (event.inputType !== 'insertText' && event.inputType !== 'insertCompositionText') return;
+      if (typeof event.data !== 'string' || event.data.length === 0) return;
+      const now = performance.now();
+      if (now - lastTypeSparkAt < 100) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const editor = target.closest<HTMLElement>('.monaco-editor');
+      if (!editor) return;
+      const cursor = editor.querySelector<HTMLElement>('.cursors-layer .cursor:not(.secondary-cursor)') ||
+        editor.querySelector<HTMLElement>('.cursors-layer .cursor');
+      if (!cursor) return;
+      const rect = cursor.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
+      lastTypeSparkAt = now;
+      createSpark(rect.left, rect.top + rect.height / 2);
+    }, true);
+  }
+}
+
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 
 (function boot() {
+  const settings = (window as Window & { __kaliSettings?: WorkbenchEffectsSettings }).__kaliSettings || {};
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initTabsHandler();
-      initEditorSwitchAnimation();
       initSparkEffect();
+      if (settings.enableAnimations !== false) initWorkbenchEffects(settings);
     });
   } else {
     initTabsHandler();
-    initEditorSwitchAnimation();
     initSparkEffect();
+    if (settings.enableAnimations !== false) initWorkbenchEffects(settings);
   }
   console.log('[Kali Theme] Animation handler v2 loaded ✓');
 })();

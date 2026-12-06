@@ -966,17 +966,17 @@
 			@keyframes mock-accordion-glow {
 				0% {
 					opacity: 0;
-					transform: scaleY(0);
+					transform: scaleX(0);
 				}
 
 				60% {
 					opacity: 1;
-					transform: scaleY(1.15);
+					transform: scaleX(1.08);
 				}
 
 				100% {
 					opacity: 1;
-					transform: scaleY(1);
+					transform: scaleX(1);
 				}
 			}
 
@@ -1000,21 +1000,21 @@
 			@keyframes mock-accordion-elastic {
 				0% {
 					opacity: 0;
-					transform: scaleY(0.4);
+					transform: scaleX(0.4);
 				}
 
 				60% {
 					opacity: 1;
-					transform: scaleY(1.25);
+					transform: scaleX(1.08);
 				}
 
 				85% {
-					transform: scaleY(0.95);
+					transform: scaleX(0.95);
 				}
 
 				100% {
 					opacity: 1;
-					transform: scaleY(1);
+					transform: scaleX(1);
 				}
 			}
 
@@ -1078,14 +1078,41 @@
 			.mock-pane-header.expanded::before {
 				content: '';
 				position: absolute;
-				left: 0;
-				top: 4px;
-				bottom: 4px;
-				width: 2px;
+				bottom: 0;
+				left: 4px;
+				right: 4px;
+				height: 1.5px;
 				background: var(--accent-bright);
-				border-radius: 0 2px 2px 0;
-				box-shadow: 0 0 6px 1px var(--accent-glow);
+				border-radius: 1px 1px 0 0;
+				box-shadow: 0 0 4px 1px var(--accent-glow);
+				transition: box-shadow 200ms ease;
+				transform-origin: left center;
 				animation: mock-accordion-glow 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+			}
+
+			.mock-pane-header.expanded {
+				box-shadow: inset 3px 0 0 var(--accent-bright);
+			}
+
+			.mock-pane-header.expanded::after {
+				content: '';
+				position: absolute;
+				top: 0;
+				left: 4px;
+				right: 4px;
+				height: 1.5px;
+				background: var(--accent-bright);
+				border-radius: 2px;
+				box-shadow: 0 0 5px 1px var(--accent-glow);
+				pointer-events: none;
+			}
+
+			.mock-pane-header.expanded:hover::before {
+				box-shadow: 0 0 6px 1px var(--accent-glow);
+			}
+
+			.mock-pane-header.expanded:hover::after {
+				box-shadow: 0 0 7px 1.5px var(--accent-glow);
 			}
 
 			.mock-pane-header .mock-twistie {
@@ -1176,6 +1203,13 @@
 					</button>
 				</div>
 			</header>
+
+			<div id="standalone-preview-notice"
+				style="display:none; padding:12px 16px; margin-bottom:16px; border:1px solid var(--accent); border-radius:8px; color:var(--text); background:rgba(255,80,100,0.08); font-size:12px; line-height:1.6;">
+				This page is running as a standalone browser preview, so its controls cannot change the VS Code editor.
+				Open the Command Palette in VS Code and run <strong>Kali Theme: Open Animation Studio &amp; Live Preview</strong>
+				to connect these settings to the workbench.
+			</div>
 
 			<!-- Theme Variant Selector Bar -->
 			<div style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;">
@@ -1423,12 +1457,11 @@
 							<span class="slider"></span>
 						</label>
 					</div>
-					<p class="control-desc">Pulsing text-shadow bloom on keywords, functions, and symbols for a
-						cyberpunk Kali look.</p>
+					<p class="control-desc">Pulse a neon glow around the live editor caret and preview code.</p>
 					<div>
 						<label
 							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Glow
-							Intensity</label>
+							Intensity (Studio preview)</label>
 						<input type="range" id="glow-slider" class="range-input" min="0.2" max="1.5" step="0.1"
 							value="1.0">
 					</div>
@@ -1443,7 +1476,7 @@
 							<span class="slider"></span>
 						</label>
 					</div>
-					<p class="control-desc">Hardware-accelerated fluid motion when moving between characters and lines.
+					<p class="control-desc">Use VS Code's native smooth caret motion when moving between characters and lines.
 					</p>
 					<button id="btn-trigger-caret" class="btn"
 						style="margin-top: auto; font-size: 12px; padding: 6px 10px;">
@@ -1460,12 +1493,11 @@
 							<span class="slider"></span>
 						</label>
 					</div>
-					<p class="control-desc">Subtle retro-cybernetic horizontal scanlines layered across the editor
-						space.</p>
+					<p class="control-desc">Layer subtle retro-cybernetic scanlines over live editors and the preview.</p>
 					<div>
 						<label
 							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Scanline
-							Opacity</label>
+							Opacity (Studio preview)</label>
 						<input type="range" id="scanlines-slider" class="range-input" min="0" max="1" step="0.05"
 							value="0.75">
 					</div>
@@ -1480,17 +1512,32 @@
 							<span class="slider"></span>
 						</label>
 					</div>
-					<p class="control-desc">Ambient crimson & red code matrix stream flowing gently behind the
-						workspace.</p>
+					<p class="control-desc">Show a low-rate Matrix code stream over live editors and the preview.</p>
 					<div>
 						<label
 							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Rain
-							Density / Speed</label>
+							Density / Speed (Studio preview)</label>
 						<input type="range" id="matrix-speed-slider" class="range-input" min="15" max="60" step="5"
 							value="35">
 					</div>
 				</div>
+
+				<!-- Type-to-Spark -->
+				<div class="control-card">
+					<div class="control-title">
+						<span>Type-to-Spark</span>
+						<label class="switch">
+							<input type="checkbox" id="toggle-type-to-spark" checked>
+							<span class="slider"></span>
+						</label>
+					</div>
+					<p class="control-desc">Emit particle sparks while typing in live editors and the playground.</p>
+				</div>
 			</div>
+			<p style="font-size:11px; color:var(--text-muted); margin:10px 0 0;">
+				Live editor effects require Custom CSS and JS Loader. Click Save Settings &amp; Apply, then reload the window.
+				Intensity sliders only affect this Studio preview.
+			</p>
 
 			<!-- Custom Color Picker + Multiple Animation Options Settings Panel -->
 			<div class="features-section" id="settings-panel" style="margin-bottom: 28px;">
@@ -1563,7 +1610,7 @@
 							<option value="3d-flip">🛡️ Cyberpunk 3D Perspective Card Flip</option>
 							<option value="slide-glide">🌊 Smooth Horizontal Slide &amp; Glide</option>
 							<option value="pop-scale">🔍 Modern Pop &amp; Scale Zoom</option>
-							<option value="fade-stagger">✨ Staggered Cascade Fade-In</option>
+							<option value="fade-stagger" selected>✨ Staggered Cascade Fade-In</option>
 							<option value="none">⚪ None (Standard Static List)</option>
 						</select>
 						<div style="display:flex; gap:8px; margin-top:auto;">
@@ -1675,6 +1722,12 @@
 								<label class="switch" style="transform:scale(0.85);"><input type="checkbox"
 										id="setting-accordion" checked><span class="slider"></span></label>
 							</label>
+							<label
+								style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted);">
+								✦ Acrylic Blur for Menus &amp; Popups
+								<label class="switch" style="transform:scale(0.85);"><input type="checkbox"
+										id="setting-blur"><span class="slider"></span></label>
+							</label>
 						</div>
 					</div>
 
@@ -1688,7 +1741,7 @@
 						<span>⚙️</span> Open VS Code Settings
 					</button>
 					<span style="font-size:11px; color:var(--text-muted);">
-						Saved globally. Reload window (Ctrl+Shift+P &rarr; Developer: Reload Window) after saving.
+						Saved globally. Reload the window after applying to update live editor effects.
 					</span>
 				</div>
 			</div>
@@ -1858,16 +1911,23 @@
 				} catch (e) {
 					console.log('Running in standalone browser preview');
 				}
+				if (!vscode) {
+					const standaloneNotice = document.getElementById('standalone-preview-notice');
+					if (standaloneNotice) standaloneNotice.style.display = 'block';
+				}
 
 				// UI Elements
 				const matrixCanvas = document.getElementById('matrix-canvas');
 				const particleCanvas = document.getElementById('particle-canvas');
 				const previewCard = document.getElementById('preview-card');
 				const codeContent = document.getElementById('code-content');
+				const interactiveCaret = document.querySelector('.interactive-cursor');
+				const tabsBar = document.querySelector('.tabs-bar');
 				const scanlinesLayer = document.getElementById('scanlines-layer');
 				const activeLineBar = document.getElementById('active-line-bar');
 				const interactiveInput = document.getElementById('interactive-input');
 				const comboDisplay = document.getElementById('combo-display');
+				const typingFxStat = document.getElementById('typing-fx-stat');
 				const toast = document.getElementById('toast');
 				const toastMessage = document.getElementById('toast-message');
 
@@ -1879,6 +1939,7 @@
 				const scanlinesSlider = document.getElementById('scanlines-slider');
 				const toggleMatrix = document.getElementById('toggle-matrix');
 				const matrixSpeedSlider = document.getElementById('matrix-speed-slider');
+				const toggleTypeToSpark = document.getElementById('toggle-type-to-spark');
 
 				const btnApplySmooth = document.getElementById('btn-apply-smooth');
 				const btnCopyCss = document.getElementById('btn-copy-css');
@@ -1904,6 +1965,8 @@
 				let columns = Math.floor(mWidth / fontSize);
 				let drops = Array(columns).fill(1);
 				let matrixInterval = null;
+				let matrixSpeed = 35;
+				let particleFrame = 0;
 
 				function drawMatrix() {
 					mCtx.fillStyle = 'rgba(18, 19, 22, 0.12)';
@@ -1933,9 +1996,61 @@
 					}
 				}
 
-				function startMatrix(speed = 35) {
+				function startMatrix(speed = matrixSpeed) {
+					matrixSpeed = speed;
 					if (matrixInterval) clearInterval(matrixInterval);
+					matrixInterval = null;
+					if (document.hidden || !toggleMatrix.checked) return;
 					matrixInterval = setInterval(drawMatrix, speed);
+				}
+
+				function applyNeonGlow(enabled) {
+					codeContent.classList.toggle('neon-glow', enabled);
+					previewCard.classList.toggle('neon-active', enabled);
+				}
+
+				function applyCaretPreview(enabled) {
+					if (!interactiveCaret) return;
+					if (enabled) interactiveCaret.style.removeProperty('animation');
+					else interactiveCaret.style.animation = 'none';
+				}
+
+				function configureSmoothCaret(enabled) {
+					toggleSmoothCaret.checked = enabled;
+					applyCaretPreview(enabled);
+					if (vscode) {
+						vscode.postMessage({ command: 'setSmoothCaret', enabled });
+					} else {
+						showToast(enabled ? 'Smooth Fluid Caret Enabled' : 'Smooth Fluid Caret Disabled', enabled ? '⚡' : '⚪');
+					}
+				}
+
+				function applyScanlines(enabled) {
+					scanlinesLayer.style.display = enabled ? 'block' : 'none';
+					scanlinesSlider.disabled = !enabled;
+				}
+
+				function applyMatrix(enabled) {
+					matrixCanvas.style.opacity = enabled ? '0.18' : '0';
+					matrixSpeedSlider.disabled = !enabled;
+					if (enabled) {
+						startMatrix(matrixSpeed);
+					} else {
+						if (matrixInterval) clearInterval(matrixInterval);
+						matrixInterval = null;
+						mCtx.clearRect(0, 0, mWidth, mHeight);
+					}
+				}
+
+				function persistPreviewSettings() {
+					if (!vscode) return;
+					vscode.postMessage({
+						command: 'updatePreviewSettings',
+						neonGlow: toggleNeon.checked,
+						enableCyberScanlines: toggleScanlines.checked,
+						enableMatrixDigitalRain: toggleMatrix.checked,
+						enableTypeToSpark: toggleTypeToSpark.checked
+					});
 				}
 
 				startMatrix(35);
@@ -2060,9 +2175,14 @@
 							blur: cfg.blur
 						});
 					}
+					if (!particleFrame && !document.hidden) {
+						particleFrame = requestAnimationFrame(animateParticles);
+					}
 				}
 
 				function animateParticles() {
+					particleFrame = 0;
+					if (document.hidden) return;
 					pCtx.clearRect(0, 0, pWidth, pHeight);
 
 					for (let i = particles.length - 1; i >= 0; i--) {
@@ -2094,16 +2214,31 @@
 						pCtx.restore();
 					}
 
-					requestAnimationFrame(animateParticles);
+					if (particles.length) {
+						particleFrame = requestAnimationFrame(animateParticles);
+					}
 				}
 
-				animateParticles();
+				document.addEventListener('visibilitychange', () => {
+					if (document.hidden) {
+						if (matrixInterval) clearInterval(matrixInterval);
+						matrixInterval = null;
+						if (particleFrame) cancelAnimationFrame(particleFrame);
+						particleFrame = 0;
+						particles.length = 0;
+						pCtx.clearRect(0, 0, pWidth, pHeight);
+					} else {
+						startMatrix(matrixSpeed);
+					}
+				});
 
 				// Trigger typing sparks and combo counter
 				let combo = 0;
 				let comboTimeout = null;
 
-				interactiveInput.addEventListener('keydown', (e) => {
+				interactiveInput.addEventListener('input', (e) => {
+					if (!toggleTypeToSpark.checked || !getActiveSparkConfig()) return;
+					if (e.inputType && !e.inputType.startsWith('insert')) return;
 					const rect = interactiveInput.getBoundingClientRect();
 					const sparkX = rect.left + Math.min(interactiveInput.selectionStart * 8 + 30, rect.width - 20);
 					const sparkY = rect.top + rect.height / 2;
@@ -2112,19 +2247,14 @@
 
 					combo++;
 					comboDisplay.textContent = `🔥 COMBO: ${combo}`;
-					document.getElementById('typing-fx-stat').textContent = `COMBO x${combo}!`;
+					typingFxStat.textContent = `COMBO x${combo}!`;
 
 					clearTimeout(comboTimeout);
 					comboTimeout = setTimeout(() => {
 						combo = 0;
 						comboDisplay.textContent = `🔥 COMBO: 0`;
-						document.getElementById('typing-fx-stat').textContent = `TYPE TO SPARK`;
+						typingFxStat.textContent = toggleTypeToSpark.checked ? 'TYPE TO SPARK' : 'TYPE SPARK OFF';
 					}, 1500);
-
-					// Move active line slightly on enter
-					if (e.key === 'Enter') {
-						createSparks(sparkX, sparkY, 25);
-					}
 				});
 
 				// Also trigger sparks on click anywhere in code area
@@ -2140,13 +2270,11 @@
 				// 3. UI Controls Handlers
 				// ==========================================
 				toggleNeon.addEventListener('change', (e) => {
+					applyNeonGlow(e.target.checked);
+					persistPreviewSettings();
 					if (e.target.checked) {
-						codeContent.classList.add('neon-glow');
-						previewCard.classList.add('neon-active');
 						showToast('Neon Syntax Bloom Enabled', '🔥');
 					} else {
-						codeContent.classList.remove('neon-glow');
-						previewCard.classList.remove('neon-active');
 						showToast('Neon Syntax Bloom Disabled', '⚪');
 					}
 				});
@@ -2158,7 +2286,8 @@
 				});
 
 				toggleScanlines.addEventListener('change', (e) => {
-					scanlinesLayer.style.display = e.target.checked ? 'block' : 'none';
+					applyScanlines(e.target.checked);
+					persistPreviewSettings();
 				});
 
 				scanlinesSlider.addEventListener('input', (e) => {
@@ -2166,21 +2295,39 @@
 				});
 
 				toggleMatrix.addEventListener('change', (e) => {
-					matrixCanvas.style.opacity = e.target.checked ? '0.18' : '0';
+					applyMatrix(e.target.checked);
+					persistPreviewSettings();
 				});
 
 				matrixSpeedSlider.addEventListener('input', (e) => {
 					startMatrix(Number(e.target.value));
 				});
 
+				toggleTypeToSpark.addEventListener('change', (e) => {
+					if (!e.target.checked) {
+						clearTimeout(comboTimeout);
+						combo = 0;
+						comboDisplay.textContent = '🔥 COMBO: 0';
+					}
+					typingFxStat.textContent = e.target.checked ? 'TYPE TO SPARK' : 'TYPE SPARK OFF';
+					persistPreviewSettings();
+				});
+
+				toggleSmoothCaret.addEventListener('change', (e) => {
+					configureSmoothCaret(e.target.checked);
+				});
+
 				// Tabs switching
-				document.querySelectorAll('.tab-item').forEach(tab => {
-					tab.addEventListener('click', () => {
+				if (tabsBar) {
+					tabsBar.addEventListener('click', (event) => {
+						const clickedElement = event.target instanceof Element ? event.target : event.target.parentElement;
+						const tab = clickedElement && clickedElement.closest('.tab-item');
+						if (!tab) return;
 						document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
 						tab.classList.add('active');
 						showToast(`Switched to ${tab.textContent.trim()}`, '📂');
 					});
-				});
+				}
 
 				// ==========================================
 				// 4. Theme Variant Selection (Glow Color Adaptation)
@@ -2249,7 +2396,6 @@
 				const btnTestNewTab = document.getElementById('btn-test-newtab');
 				const btnTestFileOpen = document.getElementById('btn-test-file-open');
 				const btnTestScroll = document.getElementById('btn-test-scroll');
-				const tabsBar = document.querySelector('.tabs-bar');
 
 				if (btnTestFileOpen) {
 					btnTestFileOpen.addEventListener('click', () => {
@@ -2369,19 +2515,11 @@
 				}
 
 				btnApplySmooth.addEventListener('click', () => {
-					if (vscode) {
-						vscode.postMessage({ command: 'enableSmoothAnimations' });
-					} else {
-						showToast('Smooth Caret & Scroll Animations Applied!', '⚡');
-					}
+					configureSmoothCaret(true);
 				});
 
 				btnTriggerCaret.addEventListener('click', () => {
-					if (vscode) {
-						vscode.postMessage({ command: 'enableSmoothAnimations' });
-					} else {
-						showToast('Applied Smooth Cursor to VS Code Settings!', '✨');
-					}
+					configureSmoothCaret(true);
 				});
 
 				btnCopyCss.addEventListener('click', () => {
@@ -2411,12 +2549,23 @@
 						if (s.sparkEffectType && settingSparkType) settingSparkType.value = s.sparkEffectType;
 						if (s.folderAnimationEffect && settingFolderEffect) settingFolderEffect.value = s.folderAnimationEffect;
 						if (s.accordionAnimationEffect && settingAccordionEffect) settingAccordionEffect.value = s.accordionAnimationEffect;
+						if (s.smoothCaret !== undefined) toggleSmoothCaret.checked = s.smoothCaret;
+						if (s.neonGlow !== undefined) toggleNeon.checked = s.neonGlow;
+						if (s.enableCyberScanlines !== undefined) toggleScanlines.checked = s.enableCyberScanlines;
+						if (s.enableMatrixDigitalRain !== undefined) toggleMatrix.checked = s.enableMatrixDigitalRain;
+						if (s.enableTypeToSpark !== undefined) toggleTypeToSpark.checked = s.enableTypeToSpark;
+						applyNeonGlow(toggleNeon.checked);
+						applyCaretPreview(toggleSmoothCaret.checked);
+						applyScanlines(toggleScanlines.checked);
+						applyMatrix(toggleMatrix.checked);
+						typingFxStat.textContent = toggleTypeToSpark.checked ? 'TYPE TO SPARK' : 'TYPE SPARK OFF';
 						if (settingEnableAll && s.enableAnimations !== undefined) settingEnableAll.checked = s.enableAnimations;
 						if (settingSpark && s.enableSpark !== undefined) settingSpark.checked = s.enableSpark;
 						if (settingTabs && s.enableTabs !== undefined) settingTabs.checked = s.enableTabs;
 						if (setting3D && s.enable3D !== undefined) setting3D.checked = s.enable3D;
 						if (settingFolder && s.enableFolderAnimations !== undefined) settingFolder.checked = s.enableFolderAnimations;
 						if (settingAccordion && s.enableAccordionAnimations !== undefined) settingAccordion.checked = s.enableAccordionAnimations;
+						if (settingBlur && s.enableBlurEffects !== undefined) settingBlur.checked = s.enableBlurEffects;
 					}
 				});
 
@@ -2446,6 +2595,7 @@
 				const btnPreviewAccordionEffect = document.getElementById('btn-preview-accordion-effect');
 				const settingFolder = document.getElementById('setting-folder');
 				const settingAccordion = document.getElementById('setting-accordion');
+				const settingBlur = document.getElementById('setting-blur');
 				const btnTestFolderAnim = document.getElementById('btn-test-folder-anim');
 				const btnTestAccordionAnim = document.getElementById('btn-test-accordion-anim');
 
@@ -2520,7 +2670,7 @@
 				// Preview: List Animation
 				if (btnPreviewListEffect) {
 					btnPreviewListEffect.addEventListener('click', () => {
-						const chosen = settingListEffect ? settingListEffect.value : '3d-flip';
+						const chosen = settingListEffect ? settingListEffect.value : 'fade-stagger';
 						const animMap = {
 							'3d-flip': 'list-3d-flip 0.26s cubic-bezier(0.16, 1, 0.3, 1)',
 							'slide-glide': 'list-slide-glide 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -2564,10 +2714,31 @@
 						folderEl.classList.add('expanded');
 						if (childrenEl) {
 							childrenEl.style.display = 'block';
-							childrenEl.style.animation = 'mock-accordion-slide-down 0.2s cubic-bezier(0.16, 1, 0.3, 1)';
+						}
+						const animMap = {
+							'macos-rotate-spring': 'mock-folder-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)',
+							'smooth-slide-glide': 'mock-folder-slide 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+							'elastic-expand': 'mock-folder-elastic 0.26s cubic-bezier(0.34, 1.56, 0.64, 1)',
+							'clean-fade': 'mock-folder-fade 0.18s ease-out',
+							'none': 'none'
+						};
+						const animation = animMap[effectName] || animMap['macos-rotate-spring'];
+						if (childrenEl) {
+							childrenEl.style.animation = 'none';
+							void childrenEl.offsetHeight;
+							childrenEl.style.animation = animation;
 						}
 						if (icon) {
 							icon.textContent = '📂';
+							icon.style.animation = 'none';
+							icon.offsetHeight;
+							icon.style.animation = animation;
+						}
+					} else {
+						folderEl.classList.remove('expanded');
+						if (childrenEl) childrenEl.style.display = 'none';
+						if (icon) {
+							icon.textContent = '📁';
 							const animMap = {
 								'macos-rotate-spring': 'mock-folder-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)',
 								'smooth-slide-glide': 'mock-folder-slide 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -2575,14 +2746,9 @@
 								'clean-fade': 'mock-folder-fade 0.18s ease-out',
 								'none': 'none'
 							};
-							icon.style.animation = 'none';
-							icon.offsetHeight;
-							icon.style.animation = animMap[effectName || (settingFolderEffect ? settingFolderEffect.value : 'macos-rotate-spring')] || 'mock-folder-pop 0.22s ease';
+							icon.style.animation = animMap[effectName] || 'none';
+							if (effectName !== 'none') icon.style.animation += ' reverse';
 						}
-					} else {
-						folderEl.classList.remove('expanded');
-						if (childrenEl) childrenEl.style.display = 'none';
-						if (icon) icon.textContent = '📁';
 					}
 				}
 
@@ -2606,7 +2772,16 @@
 						headerEl.classList.add('expanded');
 						if (bodyEl) {
 							bodyEl.style.display = 'block';
-							bodyEl.style.animation = 'mock-accordion-slide-down 0.22s cubic-bezier(0.16, 1, 0.3, 1)';
+							const animMap = {
+								'macos-spring-chevron': 'mock-accordion-glow 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+								'glow-pulse-slide': 'mock-accordion-pulse 0.22s ease-out',
+								'elastic-snap': 'mock-accordion-elastic 0.26s cubic-bezier(0.34, 1.56, 0.64, 1)',
+								'clean-fade': 'mock-accordion-fade 0.18s ease-out',
+								'none': 'none'
+							};
+							bodyEl.style.animation = 'none';
+							void bodyEl.offsetHeight;
+							bodyEl.style.animation = animMap[effectName] || 'none';
 						}
 					} else {
 						headerEl.classList.remove('expanded');
@@ -2661,7 +2836,7 @@
 					btnSaveSettings.addEventListener('click', () => {
 						const color = accentHex ? accentHex.value.trim() : '#ff828f';
 						const tabEffect = settingTabEffect ? settingTabEffect.value : 'macos-maximize';
-						const listEffect = settingListEffect ? settingListEffect.value : '3d-flip';
+						const listEffect = settingListEffect ? settingListEffect.value : 'fade-stagger';
 						const sparkType = settingSparkType ? settingSparkType.value : 'fire-crimson';
 						const folderEffect = settingFolderEffect ? settingFolderEffect.value : 'macos-rotate-spring';
 						const accordionEffect = settingAccordionEffect ? settingAccordionEffect.value : 'macos-spring-chevron';
@@ -2676,15 +2851,21 @@
 								enable3D: setting3D ? setting3D.checked : true,
 								enableFolderAnimations: settingFolder ? settingFolder.checked : true,
 								enableAccordionAnimations: settingAccordion ? settingAccordion.checked : true,
+								enableBlurEffects: settingBlur ? settingBlur.checked : false,
+								smoothCaret: toggleSmoothCaret.checked,
+								neonGlow: toggleNeon.checked,
+								enableCyberScanlines: toggleScanlines.checked,
+								enableMatrixDigitalRain: toggleMatrix.checked,
+								enableTypeToSpark: toggleTypeToSpark.checked,
 								tabAnimationEffect: tabEffect,
 								listAnimationEffect: listEffect,
 								sparkEffectType: sparkType,
 								folderAnimationEffect: folderEffect,
 								accordionAnimationEffect: accordionEffect
 							});
-							showToast('Animation settings saved! Reload window to apply.', '✅');
+							showToast('Saving animation settings…', '✅');
 						} else {
-							showToast('Settings saved (preview mode — open in VS Code to apply).', '✅');
+							showToast('Preview only. Open the Animation Studio from VS Code to apply settings.', 'ℹ️');
 						}
 					});
 				}

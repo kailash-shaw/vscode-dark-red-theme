@@ -18,23 +18,24 @@
   "license": "MIT",
   "icon": "icon/image.png",
   "keywords": [
-    "Kali Theme",
-    "Kali Dark Theme",
-    "Kali Light Theme",
+    "kali theme",
+    "kali dark theme",
+    "kali light theme",
     "dark red theme",
-    "red dark theme",
-    "theme",
-    "dark theme",
-    "animations",
-    "neon glow",
-    "smooth caret",
-    "cyberpunk",
-    "smooth animations",
-    "Kali vs code theme",
-    "vs code theme",
+    "red vscode theme",
+    "vscode theme",
+    "visual studio code theme",
+    "vscode color theme",
+    "dark color theme",
+    "cyberpunk theme",
+    "neon theme",
     "red theme",
-    "red theme dark",
-    "vscode-dark-red-theme"
+    "vscode animations",
+    "ui animations",
+    "editor animations",
+    "animation studio",
+    "smooth caret",
+    "particle effects"
   ],
   "engines": {
     "vscode": "^1.94.0"
@@ -54,17 +55,37 @@
         "kaliTheme.smoothAnimations": {
           "type": "boolean",
           "default": true,
-          "description": "Enable smooth caret and fluid animations"
+          "markdownDescription": "Enable smooth caret animation in VS Code and the Animation Studio preview."
         },
         "kaliTheme.neonGlow": {
           "type": "boolean",
-          "default": false,
-          "description": "Enable neon glow effect on active elements"
+          "default": true,
+          "markdownDescription": "Enable the pulsing glow around the live editor caret and in the Animation Studio preview."
+        },
+        "kaliTheme.enableCyberScanlines": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable Cyber Scanlines over live editors and in the Animation Studio preview."
+        },
+        "kaliTheme.enableMatrixDigitalRain": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable low-rate Matrix Digital Rain over live editors and in the Animation Studio preview."
+        },
+        "kaliTheme.enableTypeToSpark": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable particle sparks while typing in live editors and in the Animation Studio playground."
         },
         "kaliTheme.enableAnimations": {
           "type": "boolean",
           "default": true,
           "markdownDescription": "**Master switch** — enable or disable all Kali UI animations (tab zoom, editor maximize, sparks, list flip). Requires window reload after change."
+        },
+        "kaliTheme.enableBlurEffects": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Enable subtle acrylic blur on menus, quick input, and hover popups. Disabled by default to keep GPU usage low."
         },
         "kaliTheme.enableSparkEffect": {
           "type": "boolean",
@@ -109,7 +130,7 @@
             "Staggered cascade fade-in",
             "Disable list row animation"
           ],
-          "default": "3d-flip",
+          "default": "fade-stagger",
           "markdownDescription": "Choose the **List & explorer animation effect**."
         },
         "kaliTheme.sparkEffectType": {
@@ -143,7 +164,7 @@
           "type": "string",
           "enum": ["macos-spring-chevron", "glow-pulse-slide", "elastic-snap", "clean-fade", "none"],
           "enumDescriptions": [
-            "macOS Spring Chevron rotation & card indicator",
+            "Spring chevron rotation with active-pane glow",
             "Neon glow pulse & slide-down reveal",
             "Elastic snap and settle bounce",
             "Minimal clean fade",

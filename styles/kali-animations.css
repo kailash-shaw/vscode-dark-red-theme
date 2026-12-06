@@ -17,16 +17,15 @@
   --kali-spring-clean:  cubic-bezier(0.16, 1, 0.3, 1);
   --kali-ease-in:       cubic-bezier(0.55, 0, 1, 0.45);
   --kali-ease-out:      cubic-bezier(0.25, 1, 0.5, 1);
-  --kali-dur-open:      320ms;
-  --kali-dur-close:     220ms;
-  --kali-dur-tab-open:  280ms;
-  --kali-dur-tab-close: 180ms;
-  --kali-dur-tab-move:  220ms;
-  --kali-dur-palette:   240ms;
-  --kali-dur-list:      220ms;
-  --kali-dur-notify:    300ms;
-  --kali-dur-micro:     150ms;
-  --kali-dur-smooth:    280ms;
+  --kali-dur-open:      160ms;
+  --kali-dur-close:     140ms;
+  --kali-dur-tab-open:  160ms;
+  --kali-dur-tab-close: 140ms;
+  --kali-dur-tab-move:  140ms;
+  --kali-dur-palette:   160ms;
+  --kali-dur-list: 120ms;
+  --kali-dur-notify:    180ms;
+  --kali-dur-micro:     100ms;
 }
 
 /* ─── §0  Reduced motion ─────────────────────────────────────────────────── */
@@ -39,27 +38,7 @@
   }
 }
 
-/* ─── §1  Editor pane — Smooth gentle entrance on file open / tab switch ─── */
-@keyframes kali-editor-maximize {
-  0%   { opacity: 0.85; transform: scale(0.99) translateY(2px); }
-  100% { opacity: 1;    transform: scale(1) translateY(0); }
-}
-
-.monaco-workbench .part.editor > .content .editor-group-container > .editor-container > .editor-instance,
-.monaco-workbench .part.editor .editor-instance {
-  animation: kali-editor-maximize 160ms var(--kali-spring-clean);
-  transform-origin: center top;
-}
-
-@keyframes kali-watermark-maximize {
-  0%   { opacity: 0.85; transform: scale(0.99) translateY(2px); }
-  100% { opacity: 1;    transform: scale(1) translateY(0); }
-}
-.editor-group-watermark {
-  animation: kali-watermark-maximize 160ms var(--kali-spring-clean);
-}
-
-/* ─── §2  Tab pill — OPEN (.newTab added by JS) ─────────────────────────── */
+/* ─── §1  Tab pill — OPEN (.newTab added by JS) ─────────────────────────── */
 @keyframes kali-tab-maximize {
   0%   { opacity: 0; transform: scaleX(0) scaleY(0.6); }
   40%  { opacity: 1; transform: scaleX(1.08) scaleY(1.04); }
@@ -89,10 +68,9 @@
 .tabs-container > .tab.newTab {
   transform-origin: left center !important;
   animation: var(--kali-tab-anim, kali-tab-maximize) var(--kali-dur-tab-open) var(--kali-spring) both !important;
-  will-change: transform, opacity !important;
 }
 
-/* ─── §3  Tab pill — CLOSE (.deletedTab added by JS) ───────────────────── */
+/* ─── §2  Tab pill — CLOSE (.deletedTab added by JS) ───────────────────── */
 @keyframes kali-tab-minimize {
   0%   { opacity: 1; transform: scaleX(1) scaleY(1);       max-width: 240px; }
   25%  {             transform: scaleX(1.04) scaleY(1.02);                   }
@@ -104,10 +82,9 @@
   animation: kali-tab-minimize var(--kali-dur-tab-close) var(--kali-ease-in) forwards !important;
   pointer-events: none !important;
   overflow:       hidden !important;
-  will-change:    transform, opacity !important;
 }
 
-/* ─── §4  Tab sibling shift right ───────────────────────────────────────── */
+/* ─── §3  Tab sibling shift right ───────────────────────────────────────── */
 @keyframes kali-tab-shift-right {
   from { transform: translateX(-24px); }
   to   { transform: translateX(0); }
@@ -117,7 +94,7 @@
   z-index: 2 !important;
 }
 
-/* ─── §5  Tab base hover / press micro-interactions ─────────────────────── */
+/* ─── §4  Tab base hover / press micro-interactions ─────────────────────── */
 /* Fixed: Zero horizontal scale so close button never shifts away on long tab names */
 .tabs-container > .tab {
   z-index: 2 !important;
@@ -137,7 +114,7 @@
 .tabs-container > .tab .tab-actions:hover  { filter: brightness(1.3) !important; }
 .tabs-container > .tab .tab-actions:active { filter: brightness(0.9) !important; }
 
-/* ─── §6  Active tab indicator & Border Top Glow — Kali Dark ──────────────── */
+/* ─── §5  Active tab indicator & Border Top Glow — Kali Dark ──────────────── */
 /* Kali Dark: refined, subtle ambient glow on top & bottom active border      */
 /* Uses --kali-accent (user customizable, default #ff828f)                    */
 .tabs-container > .tab.active {
@@ -155,7 +132,6 @@
   background: var(--kali-accent, #ff828f);
   border-radius: 1px 1px 0 0;
   box-shadow: 0 0 4px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 30%, transparent);
-  animation: kali-active-tab-glow 2.5s ease-in-out infinite alternate;
   pointer-events: none !important;
   transition: box-shadow 200ms ease !important;
 }
@@ -171,23 +147,12 @@
   background: var(--kali-accent, #ff828f);
   border-radius: 0 0 1px 1px;
   box-shadow: 0 0 5px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 35%, transparent);
-  animation: kali-active-tab-glow-top 2.5s ease-in-out infinite alternate;
   pointer-events: none !important;
   z-index: 5 !important;
   transition: box-shadow 200ms ease !important;
 }
 
-@keyframes kali-active-tab-glow {
-  from { box-shadow: 0 0 2px 0.5px color-mix(in srgb, var(--kali-accent, #ff828f) 18%, transparent); }
-  to   { box-shadow: 0 0 5px 1px   color-mix(in srgb, var(--kali-accent, #ff828f) 35%, transparent); }
-}
-
-@keyframes kali-active-tab-glow-top {
-  from { box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--kali-accent, #ff828f) 20%, transparent); }
-  to   { box-shadow: 0 0 6px 1px   color-mix(in srgb, var(--kali-accent, #ff828f) 40%, transparent); }
-}
-
-/* ─── §6b Tab Hover Glow Effects ─────────────────────────────────────────── */
+/* ─── §5b Tab Hover Glow Effects ─────────────────────────────────────────── */
 /* When hovering over the ACTIVE tab: gentle, refined boost */
 .tabs-container > .tab.active:hover::after {
   box-shadow: 0 0 7px 1.5px color-mix(in srgb, var(--kali-accent, #ff828f) 50%, transparent) !important;
@@ -216,7 +181,7 @@
   to   { opacity: 1; transform: scaleX(1);   }
 }
 
-/* ─── §7  Command palette — transform only, NO opacity ──────────────────── */
+/* ─── §6  Command palette — transform only, NO opacity ──────────────────── */
 @keyframes kali-palette-open {
   0%   { transform: translateY(-20px) scale(0.96); }
   60%  { transform: translateY(2px)   scale(1.01); }
@@ -225,9 +190,11 @@
 .quick-input-widget {
   transform-origin: top center !important;
   animation: kali-palette-open var(--kali-dur-palette) var(--kali-spring) both !important;
-  will-change: transform !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  backdrop-filter:         blur(20px) saturate(180%) !important;
+}
+
+@keyframes kali-overlay-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 .quick-input-widget .monaco-list-row {
   transition: transform 100ms var(--kali-spring) !important;
@@ -237,7 +204,7 @@
   transform: translateX(5px) !important;
 }
 
-/* ─── §8  List rows — 3D Card Flip-In and Flip-Out ─────────────────────────── */
+/* ─── §7  List rows — 3D Card Flip-In and Flip-Out ─────────────────────────── */
 @keyframes kali-list-flip-in {
   0% {
     opacity: 0;
@@ -271,7 +238,7 @@
   }
 }
 
-/* ─── §8b Alternative List Keyframes ──────────────────────────────────── */
+/* ─── §7b Alternative List Keyframes ──────────────────────────────────── */
 @keyframes kali-list-slide-glide {
   0%   { opacity: 0; transform: translateX(-24px); }
   70%  { opacity: 1; transform: translateX(2px); }
@@ -289,15 +256,10 @@
   100% { opacity: 1; transform: translateY(0); }
 }
 
-/* Apply chosen List animation to all monaco list rows */
-.monaco-list-row:not(
-    .monaco-editor .overflowingContentWidgets .monaco-list-row,
-    .action-widget .monaco-list-row
-  ) {
+/* Keep row motion within the sidebar; virtualized workbench lists stay untouched. */
+.monaco-workbench .part.sidebar .monaco-list-row:not(.code-cell-row) {
   animation: var(--kali-list-anim, kali-list-flip-in) var(--kali-dur-list) var(--kali-spring) both !important;
   transform-origin: top center !important;
-  transform-style: preserve-3d !important;
-  backface-visibility: hidden !important;
 }
 
 /* ─── §8c Folder Open & Close Animations (File Explorer Trees) ──────────── */
@@ -309,9 +271,15 @@
 }
 
 .monaco-tl-twistie:before {
-  transition: transform 180ms var(--kali-spring) !important;
+  transition: transform 120ms var(--kali-spring), color 140ms ease !important;
   transform-origin: center center !important;
   display: inline-block !important;
+}
+
+.monaco-list-row[aria-expanded="true"] .monaco-tl-twistie,
+.monaco-list-row[aria-expanded="true"] .monaco-tl-twistie::before {
+  color: var(--kali-accent, #ff828f) !important;
+  text-shadow: 0 0 4px color-mix(in srgb, var(--kali-accent, #ff828f) 45%, transparent);
 }
 
 /* Ensure contents and folder icon are always layered cleanly above indent */
@@ -350,7 +318,7 @@
 .monaco-list-row[aria-expanded="true"] .custom-icon,
 .monaco-list-row[aria-expanded="true"] .folder-icon::before,
 .monaco-list-row[aria-expanded="true"] .rootfolder-icon::before {
-  animation: var(--kali-folder-anim, kali-folder-pop) 220ms var(--kali-spring) !important;
+  animation: var(--kali-folder-anim, kali-folder-pop) 140ms var(--kali-spring) !important;
   display: inline-block !important;
   transform-origin: center center !important;
   visibility: visible !important;
@@ -363,16 +331,24 @@
   position: relative !important;
 }
 
+.monaco-pane-view .pane.expanded > .pane-header {
+  box-shadow: inset 3px 0 0 var(--kali-accent, #ff828f) !important;
+}
+
 .pane-header:hover {
   transform: translateX(3px) !important;
 }
 
 /* Accordion Header Twistie / Chevron Rotation */
 .pane-header .codicon {
-  transition: transform 220ms var(--kali-spring) !important;
+  transition: transform 140ms var(--kali-spring) !important;
   transform-origin: center center !important;
 }
 
+.pane-header.expanded .codicon-chevron-right,
+.pane-header.expanded .codicon-pane-header-expanded,
+.monaco-pane-view .pane.expanded > .pane-header .codicon-chevron-right,
+.monaco-pane-view .pane.expanded > .pane-header .codicon-pane-header-expanded,
 .pane-header[aria-expanded="true"] .codicon-chevron-right,
 .pane-header[aria-expanded="true"] .codicon-pane-header-expanded {
   transform: rotate(90deg) !important;
@@ -384,24 +360,57 @@
 }
 
 /* Accordion Open Accent Indicator Bar & Ambient Glow */
+.monaco-pane-view .pane.expanded > .pane-header::before,
+.pane-header.expanded::before,
 .pane-header[aria-expanded="true"]::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 4px;
-  width: 2px;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  height: 1.5px;
   background: var(--kali-accent, #ff828f);
-  border-radius: 0 2px 2px 0;
-  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 40%, transparent);
-  animation: var(--kali-accordion-anim, kali-accordion-open-glow) 260ms var(--kali-spring) both;
+  border-radius: 1px 1px 0 0;
+  box-shadow: 0 0 4px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 30%, transparent);
+  transition: box-shadow 200ms ease !important;
+  transform-origin: left center;
+  animation: var(--kali-accordion-anim, kali-accordion-open-glow) 160ms var(--kali-spring) both;
   pointer-events: none !important;
 }
 
+.monaco-pane-view .pane.expanded > .pane-header::after,
+.pane-header.expanded::after,
+.pane-header[aria-expanded="true"]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 4px;
+  right: 4px;
+  height: 1.5px;
+  background: var(--kali-accent, #ff828f);
+  border-radius: 2px;
+  box-shadow: 0 0 5px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 35%, transparent);
+  pointer-events: none !important;
+  z-index: 5 !important;
+  transition: box-shadow 200ms ease !important;
+}
+
+.monaco-pane-view .pane.expanded > .pane-header:hover::before,
+.pane-header.expanded:hover::before,
+.pane-header[aria-expanded="true"]:hover::before {
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--kali-accent, #ff828f) 45%, transparent) !important;
+}
+
+.monaco-pane-view .pane.expanded > .pane-header:hover::after,
+.pane-header.expanded:hover::after,
+.pane-header[aria-expanded="true"]:hover::after {
+  box-shadow: 0 0 7px 1.5px color-mix(in srgb, var(--kali-accent, #ff828f) 50%, transparent) !important;
+}
+
 @keyframes kali-accordion-open-glow {
-  0%   { opacity: 0; transform: scaleY(0); }
-  60%  { opacity: 1; transform: scaleY(1.15); }
-  100% { opacity: 1; transform: scaleY(1); }
+  0%   { opacity: 0; transform: scaleX(0); }
+  60%  { opacity: 1; transform: scaleX(1.08); }
+  100% { opacity: 1; transform: scaleX(1); }
 }
 
 @keyframes kali-accordion-pulse {
@@ -411,10 +420,10 @@
 }
 
 @keyframes kali-accordion-elastic {
-  0%   { opacity: 0; transform: scaleY(0.4); }
-  60%  { opacity: 1; transform: scaleY(1.25); }
-  85%  { transform: scaleY(0.95); }
-  100% { opacity: 1; transform: scaleY(1); }
+  0%   { opacity: 0; transform: scaleX(0.4); }
+  60%  { opacity: 1; transform: scaleX(1.08); }
+  85%  { transform: scaleX(0.95); }
+  100% { opacity: 1; transform: scaleX(1); }
 }
 
 @keyframes kali-accordion-fade {
@@ -423,6 +432,8 @@
 }
 
 /* Accordion Body Content Smooth Reveal */
+.monaco-pane-view .pane.expanded > .pane-body,
+.split-view-view:has(.pane-header.expanded) .pane-body,
 .split-view-view:has(.pane-header[aria-expanded="true"]) .pane-body {
   animation: var(--kali-accordion-body-anim, kali-accordion-slide-down) var(--kali-dur-open) var(--kali-spring-clean) both !important;
 }
@@ -433,85 +444,29 @@
 }
 
 /* Staggered flip-in cascade for visible rows */
-.monaco-list-rows .monaco-list-row:nth-child(1) { animation-delay: 0ms !important; }
-.monaco-list-rows .monaco-list-row:nth-child(2) { animation-delay: 20ms !important; }
-.monaco-list-rows .monaco-list-row:nth-child(3) { animation-delay: 40ms !important; }
-.monaco-list-rows .monaco-list-row:nth-child(4) { animation-delay: 60ms !important; }
-.monaco-list-rows .monaco-list-row:nth-child(5) { animation-delay: 80ms !important; }
-.monaco-list-rows .monaco-list-row:nth-child(6) { animation-delay: 100ms !important; }
-.monaco-list-rows .monaco-list-row:nth-child(7) { animation-delay: 120ms !important; }
-.monaco-list-rows .monaco-list-row:nth-child(8) { animation-delay: 140ms !important; }
+.monaco-workbench .part.sidebar .monaco-list-rows .monaco-list-row:nth-child(1) { animation-delay: 0ms !important; }
+.monaco-workbench .part.sidebar .monaco-list-rows .monaco-list-row:nth-child(2) { animation-delay: 20ms !important; }
+.monaco-workbench .part.sidebar .monaco-list-rows .monaco-list-row:nth-child(3) { animation-delay: 40ms !important; }
+.monaco-workbench .part.sidebar .monaco-list-rows .monaco-list-row:nth-child(4) { animation-delay: 60ms !important; }
+.monaco-workbench .part.sidebar .monaco-list-rows .monaco-list-row:nth-child(5) { animation-delay: 80ms !important; }
+.monaco-workbench .part.sidebar .monaco-list-rows .monaco-list-row:nth-child(6) { animation-delay: 100ms !important; }
+.monaco-workbench .part.sidebar .monaco-list-rows .monaco-list-row:nth-child(7) { animation-delay: 120ms !important; }
+.monaco-workbench .part.sidebar .monaco-list-rows .monaco-list-row:nth-child(8) { animation-delay: 140ms !important; }
 
 /* Interactive 3D tilt on hover and smooth transition */
-.monaco-list-row:not(.code-cell-row) {
-  transition: transform 160ms var(--kali-spring), opacity 160ms ease !important;
-}
-.monaco-list-row:not(.code-cell-row):hover {
-  transform: perspective(600px) rotateX(-4deg) translateX(4px) scale(1.01) !important;
-}
-.monaco-list-row:not(.code-cell-row).focused,
-.monaco-list-row:not(.code-cell-row).selected {
-  transform: perspective(600px) rotateX(0deg) translateX(3px) !important;
-}
-
-/* ─── §9  Smooth-Mode layout transitions ────────────────────────────────── */
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .split-view-view,
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .editor-actions,
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .minimap,
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .content,
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .monaco-breadcrumbs,
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .overflow-guard,
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .monaco-scrollable-element,
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .panel,
-.monaco-workbench:not(
-    .monaco-workbench:has(.monaco-sash.active),
-    .monaco-workbench:has(iframe)
-  ) .title {
-  transition-property: top, left, width, height !important;
-  transition-duration: var(--kali-dur-smooth) !important;
-  transition-timing-function: var(--kali-ease-out) !important;
-}
-
-/* ─── §10  File Explorer — Finder-style hover ───────────────────────────── */
+/* ─── §8  File Explorer — restrained hover; no scroll-linked row transforms ── */
 .monaco-workbench .part.sidebar .monaco-list-row {
-  transition: transform 120ms var(--kali-spring) !important;
+  transition: background-color 100ms ease !important;
 }
-.monaco-workbench .part.sidebar .monaco-list-row:hover    { transform: translateX(3px) !important; }
-.monaco-workbench .part.sidebar .monaco-list-row:active   { transform: scale(0.97) translateX(3px) !important; }
-.monaco-workbench .part.sidebar .monaco-list-row.selected { transform: translateX(2px) !important; }
 
-/* ─── §11  Dialogs & Notifications ──────────────────────────────────────── */
+/* ─── §9  Dialogs & Notifications ──────────────────────────────────────── */
 @keyframes kali-sheet-open {
   0%   { opacity: 0; transform: scale(0.80) translateY(-24px); }
   60%  { opacity: 1; transform: scale(1.03) translateY(2px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 .monaco-dialog-box {
-  animation: kali-sheet-open 280ms var(--kali-spring) both !important;
+  animation: kali-sheet-open 180ms var(--kali-spring) both !important;
   transform-origin: top center !important;
 }
 
@@ -522,18 +477,16 @@
 }
 .notifications-toasts .notification-toast {
   animation: kali-notify-spring var(--kali-dur-notify) var(--kali-spring) both !important;
-  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
-  backdrop-filter:         blur(16px) saturate(160%) !important;
 }
 
-/* ─── §12  Find & Replace widget (Ctrl+F / Ctrl+H) ────────────────────────── */
+/* ─── §10  Find & Replace widget (Ctrl+F / Ctrl+H) ────────────────────────── */
 @keyframes kali-find-open {
   from { opacity: 0; transform: translateY(-16px) scale(0.96); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .monaco-editor .find-widget.visible {
-  animation: kali-find-open 200ms var(--kali-spring) !important;
+  animation: kali-find-open 140ms var(--kali-spring) !important;
   transform-origin: top right !important;
 }
 
@@ -561,14 +514,7 @@
   filter: brightness(1.25) !important;
 }
 
-/* ─── §13  Context menus & Floating Overlays — ZERO transform protection ── */
-.context-view,
-.monaco-menu-container,
-.monaco-menu,
-.monaco-submenu,
-.monaco-menu .monaco-action-bar,
-.monaco-menu .monaco-action-bar .action-item,
-.monaco-menu .monaco-action-bar .action-item.has-submenu,
+/* ─── §11  Floating Overlays — keep native menu positioning intact ─────── */
 .monaco-hover,
 .monaco-editor-hover,
 .overflowingContentWidgets,
@@ -578,7 +524,7 @@
   transform:  none !important;
 }
 
-/* ─── §14  Micro-interactions ───────────────────────────────────────────── */
+/* ─── §12  Micro-interactions ───────────────────────────────────────────── */
 .activitybar .action-item {
   transition: transform var(--kali-dur-micro) var(--kali-spring) !important;
 }
@@ -592,8 +538,6 @@
 }
 .monaco-hover:not(.hidden) {
   animation: kali-hover-fade 120ms ease-out both !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-  backdrop-filter:         blur(12px) saturate(160%) !important;
 }
 
 .lightBulbWidget { transition: top 180ms var(--kali-ease-out) !important; }
@@ -617,7 +561,7 @@
 .editor-actions .action-item:hover  { transform: scale(1.14) !important; }
 .editor-actions .action-item:active { transform: scale(0.86) !important; }
 
-/* ─── §15  Fluid caret ──────────────────────────────────────────────────── */
+/* ─── §13  Fluid caret ──────────────────────────────────────────────────── */
 .monaco-editor .cursors-layer .cursor {
   transition: top 0.07s var(--kali-spring), left 0.07s var(--kali-spring) !important;
 }

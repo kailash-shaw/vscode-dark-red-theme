@@ -22,9 +22,35 @@
 Transform your code editor into a fluid, tactile workspace with authentic Apple Quartz spring physics, responsive particle sparks, 3D card flips, and balanced neon accents.
 
 <div align="center">
-  <img src="./gif/kali-theme.gif" alt="Kali Theme Live Animation Demo" width="100%" style="border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.6);" />
-  <p><em>🎥 Live Demo: Smooth tab switching, gentle file open glide, 3D card-flip lists, and interactive particle spark explosions</em></p>
+  <img src="./gif/kali-theme.gif" alt="Kali Theme Animation Studio preview" width="100%" style="border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.6);" />
+  <p><em>Animation Studio preview states: tab switching, folder and accordion interactions, and particle sparks.</em></p>
 </div>
+
+<br/>
+
+<div align="center">
+  <table>
+    <tr>
+      <td width="50%" align="center">
+        <img src="./gif/animation-editor-effects.gif" alt="Animation Studio editor-effect toggles for neon glow, smooth caret, scanlines, Matrix rain, and typing sparks" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);" />
+        <br/>
+        <strong>Editor Effect Toggles</strong>
+      </td>
+      <td width="50%" align="center">
+        <img src="./gif/animation-sparks.gif" alt="Animation Studio particle spark preview" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);" />
+        <br/>
+        <strong>Particle Spark Preview</strong>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div align="center">
+  <img src="./gif/animation-settings.png" alt="Kali Theme Animation Studio settings UI with animation selectors, accent colors, and effect toggles" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);" />
+  <p><strong>Animation Studio settings</strong></p>
+</div>
+
+> These GIFs show captured states from the Animation Studio preview; they are not recordings of live workbench transitions. To configure VS Code, open the Command Palette (`Ctrl + Shift + P`), run **Kali Theme: Open Animation Studio & Live Preview**, then use **Save Settings & Apply** and accept the reload prompt. The standalone browser preview does not apply settings to VS Code.
 
 <br/>
 
@@ -55,6 +81,7 @@ Most VS Code themes only change colors. **Kali Theme** is a complete, hardware-a
 - **Apple macOS Sequoia-Grade Motion Physics**: Authentic Quartz spring deceleration curves (`cubic-bezier(0.16, 1, 0.3, 1)`) give editor windows, tabs, and folders physical momentum without lag.
 - **Silky-Smooth Tab Switching**: A gentle 160ms micro-glide replaces aggressive, rubber-band bouncing.
 - **Granular Animation Selectors**: Multiple selectable animation options for Tabs, File Lists, Folders, Accordions, and Particle Sparks.
+- **Optional Acrylic Blur**: Subtle blur for menus, quick input, and hover popups. It is off by default to minimize GPU usage.
 - **1-Click Control Protection**: Zero-transform containment ensures hover cards, autocomplete hints, find/replace widgets (`Ctrl+F`), and tab close buttons (`✕`) always click and dismiss instantly.
 - **Interactive Animation Studio**: An integrated visual playground to preview and configure animations and accent colors in real time.
 
@@ -126,9 +153,9 @@ Most VS Code themes only change colors. **Kali Theme** is a complete, hardware-a
 
 ### 5. 🔽 Multi-Option Accordion Section Animations (Sidebar & Panels)
 
-- **What it does**: Collapsible panes in the primary sidebar and bottom panel animate with spring chevron rotations, glowing vertical accent indicators, and fluid body cascades.
+- **What it does**: Expanded panes in the primary sidebar and bottom panel get the same glowing top/bottom accent lines as the active editor tab, plus a left accent stripe, spring chevron rotation, and fluid body reveal.
 - **Available Styles**:
-  1. `macos-spring-chevron` _(Default)_: 90-degree spring chevron rotation with vertical scaling neon accent indicator bar.
+  1. `macos-spring-chevron` _(Default)_: 90-degree spring chevron rotation with glowing active-header accent lines.
   2. `glow-pulse-slide`: Ambient neon accent pulse with slide-down body cascade.
   3. `elastic-snap`: Elastic snap with settle bounce.
   4. `clean-fade`: Clean opacity fade.
@@ -199,6 +226,7 @@ Most VS Code themes only change colors. **Kali Theme** is a complete, hardware-a
 - **Studio Capabilities**:
   - **Interactive Mock Sidebar**: Real interactive folders (`src`, `components`, `styles`) and accordion sections (`EXPLORER`, `OUTLINE`, `TIMELINE`) to test folder and accordion animations live.
   - **Instant Live Preview Buttons**: Test Tab opening, List tumbling, Folder expansion, Accordion snapping, and Spark particle styles with a single click.
+  - **Persistent Effect Toggles**: Turn neon glow, smooth caret, scanlines, Matrix rain, and typing sparks on or off; choices are saved and applied to the live editor after reloading the workbench.
   - **Accent Color Picker & Swatches**: Real-time color wheel and 6 quick presets (`#ff828f` Rose, `#ec275f` Crimson, `#00f3ff` Cyber Cyan, `#a27ef5` Neon Purple, `#ffd166` Amber Gold, `#06d6a0` Emerald).
   - **One-Click Settings Save**: Persists your chosen options directly to VS Code's `settings.json`.
 
@@ -358,6 +386,11 @@ You can configure animations directly from the **VS Code Settings UI** (`Ctrl + 
 | `kaliTheme.enableAccordionAnimations` | `boolean` | `true`                   | Toggle accordion expand/collapse animations in sidebar panes.                                      |
 | `kaliTheme.enable3DFlipList`          | `boolean` | `true`                   | Toggle 3D card flip-in for list items and menus.                                                   |
 | `kaliTheme.enableSparkEffect`         | `boolean` | `true`                   | Toggle canvas particle spark explosions on mouse click.                                            |
+| `kaliTheme.smoothAnimations`          | `boolean` | `true`                   | Toggle native VS Code smooth caret motion.                                                         |
+| `kaliTheme.neonGlow`                  | `boolean` | `true`                   | Toggle pulsing glow around the live editor caret and in the Studio preview.                         |
+| `kaliTheme.enableCyberScanlines`      | `boolean` | `true`                   | Toggle scanlines over live editors and in the Studio preview.                                       |
+| `kaliTheme.enableMatrixDigitalRain`   | `boolean` | `true`                   | Toggle low-rate Matrix rain over live editors and in the Studio preview.                            |
+| `kaliTheme.enableTypeToSpark`         | `boolean` | `true`                   | Toggle typing sparks in live editors and the Studio playground.                                    |
 
 ---
 
@@ -371,13 +404,13 @@ You can configure animations directly from the **VS Code Settings UI** (`Ctrl + 
 
 > **Answer**:
 >
-> 1. Press `Ctrl + Shift + P` &rarr; run **`Kali Theme: Apply Settings & Reload Animations`**.
-> 2. Then run **`Developer: Reload Window`**.
-> 3. Alternatively, test styles in real time without window reloads using **`Kali Theme: Open Animation Studio & Live Preview`**.
+> 1. Ensure **Custom CSS and JS Loader** is installed. If it is missing, **`Kali Theme: Install UI Animations & Transitions`** offers to install it.
+> 2. In the Animation Studio, click **Save Settings & Apply**, then accept the **Reload Window** prompt. The command also sets up the workbench CSS/JS imports if needed.
+> 3. The Studio preview updates immediately; live-workbench CSS and JavaScript effects take effect after the window reload.
 
 ### Q: Does this impact typing latency or CPU usage?
 
-> **Answer**: No. All animations utilize GPU-accelerated CSS properties (`transform` and `opacity`). Canvas sparks are drawn on a transparent high-efficiency canvas and automatically pause when idle. Autocomplete, parameter hints, and syntax tokenization are 100% untouched.
+> **Answer**: Workbench effects are limited to the UI areas that need them, and list motion is scoped to sidebar rows. The Animation Studio releases its webview when hidden; its matrix preview pauses in the background, and particle drawing stops between bursts. Autocomplete, parameter hints, and syntax tokenization are untouched.
 
 ### Q: How do I completely uninstall the animations and restore default VS Code?
 

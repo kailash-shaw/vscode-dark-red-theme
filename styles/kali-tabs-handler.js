@@ -12,9 +12,6 @@
 (function kaliAnimationHandler() {
   'use strict';
 
-  /* ─── Timing (must match --kali-dur-* CSS vars) ─────────────────────── */
-  var TAB_CLOSE_MS = 180;
-
   /* ─── Spark configurations for multiple visual styles ────────────────── */
   function getSparkConfig() {
     var s = window.__kaliSettings || {};
@@ -108,27 +105,31 @@
   }
 
   /* ─── Helpers ───────────────────────────────────────────────────────── */
-  function waitForElements(selector, fn, rate) {
-    rate = rate || 12;
-    var id = setInterval(function () {
-      var els = document.querySelectorAll(selector);
-      if (els.length > 0) { clearInterval(id); fn(els); }
-    }, rate);
-  }
-
-  /** Force CSS animation restart: clear → reflow → restore, then clear transform on end */
-  function restartAnimation(el) {
-    el.style.animation = 'none';
-    el.style.transform = 'none';
-    void el.offsetWidth;
-    el.style.animation = '';
-
-    function onEnd() {
-      el.style.transform = 'none';
-      el.style.animation = 'none';
-      el.removeEventListener('animationend', onEnd);
+  function waitForElements(selector, fn) {
+    var els = document.querySelectorAll(selector);
+    if (els.length > 0) {
+      fn(els);
+      return;
     }
-    el.addEventListener('animationend', onEnd);
+
+    var observer = new MutationObserver(function (mutations) {
+      var found = [];
+      mutations.forEach(function (mutation) {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType !== 1) return;
+          if (node.matches && node.matches(selector)) found.push(node);
+          if (node.querySelectorAll) {
+            node.querySelectorAll(selector).forEach(function (el) {
+              if (found.indexOf(el) === -1) found.push(el);
+            });
+          }
+        });
+      });
+      if (found.length === 0) return;
+      observer.disconnect();
+      fn(found);
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -145,22 +146,17 @@
 
     var tabsObserver = new MutationObserver(function (mutations) {
       var added   = null;
-      var removed = null;
       var updated = [];
 
       mutations.forEach(function (mutation) {
         var target = mutation.target;
         var inContainer =
-          target.className === 'tabs-container' ||
-          (target.parentElement && target.parentElement.className === 'tabs-container');
+          (target.classList && target.classList.contains('tabs-container')) ||
+          (target.parentElement && target.parentElement.classList.contains('tabs-container'));
         if (!inContainer) return;
 
         if (mutation.type === 'childList') {
           if (mutation.addedNodes.length > 0)   added = mutation.addedNodes[0];
-          if (mutation.removedNodes.length > 0) {
-            var node = mutation.removedNodes[0];
-            if (node.classList && !node.classList.contains('deletedTab')) removed = node;
-          }
         } else if (mutation.type === 'attributes') {
           if (mutation.attributeName !== 'aria-label') return;
           if (mutation.oldValue === mutation.target.getAttribute('aria-label')) return;
@@ -168,30 +164,16 @@
         }
       });
 
-      if (!added && !removed && updated.length === 0) return;
-
-      /* Strip old classes, force reflow to restart animations */
-      var tabs = document.querySelectorAll('.tabs-container > .tab');
-      tabs.forEach(function (tab) {
-        tab.classList.remove('newTab', 'moveLeft', 'moveRight');
-        void tab.offsetWidth;
-      });
+      if (!added && updated.length === 0) return;
 
       /* TAB OPENED → maximize zoom */
-      if (added && updated.length > 0) {
+      if (added && added.classList && added.classList.contains('tab')) {
+        added.classList.add('newTab');
+      } else if (updated.length > 0) {
         updated[0].classList.add('newTab');
-        for (var i = 1; i < updated.length; i++) {
-          updated[i].classList.add('moveRight');
-        }
       }
 
-      /* TAB CLOSED → animate remaining tabs shifting left (NO ghost re-insertion) */
-      if (removed) {
-        /* Just animate the remaining tabs sliding left — do NOT re-insert the
-           removed node. Re-inserting caused the click event that triggered the
-           close to get lost, requiring a second click. */
-        updated.forEach(function (tab) { tab.classList.add('moveLeft'); });
-      }
+      /* Do not reinsert removed tabs: it can swallow the click that closed them. */
     });
 
     waitForElements('.tabs-container', function (containers) {
@@ -204,7 +186,9 @@
         if (mutation.type !== 'childList') return;
         mutation.addedNodes.forEach(function (node) {
           if (node.nodeType !== 1) return;
-          var container = node.querySelector && node.querySelector('.tabs-container');
+          var container = node.classList && node.classList.contains('tabs-container')
+            ? node
+            : node.querySelector && node.querySelector('.tabs-container');
           if (container) tabsObserver.observe(container, observerSettings);
         });
       });
@@ -218,73 +202,15 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
-     §2  Re-trigger editor animate on EVERY tab switch
-         VS Code reuses .editor-instance elements. CSS animation only plays
-         once on creation. We watch aria-selected changes on tabs and restart
-         the animation on the visible editor-instance each time.
-     ═══════════════════════════════════════════════════════════════════════ */
-  function initEditorSwitchAnimation() {
-    var switchObserver = new MutationObserver(function (mutations) {
-      for (var i = 0; i < mutations.length; i++) {
-        var m = mutations[i];
-        if (
-          m.type === 'attributes' &&
-          m.attributeName === 'aria-selected' &&
-          m.target.getAttribute('aria-selected') === 'true'
-        ) {
-          /* Small delay so VS Code can swap the editor content first */
-          setTimeout(function () {
-            var instances = document.querySelectorAll('.editor-instance');
-            instances.forEach(function (instance) {
-              var container = instance.closest('.editor-container');
-              if (!container) return;
-
-              /* Skip hidden containers */
-              var style = window.getComputedStyle(container);
-              if (style.display === 'none' || style.visibility === 'hidden') return;
-              var groupContainer = instance.closest('.editor-group-container');
-              if (groupContainer && groupContainer.classList.contains('empty')) return;
-
-              restartAnimation(instance);
-            });
-          }, 20);
-          break;
-        }
-      }
-    });
-
-    /* Observe existing tabs */
-    waitForElements('.tabs-container > .tab', function (tabs) {
-      tabs.forEach(function (tab) {
-        switchObserver.observe(tab, { attributes: true, attributeFilter: ['aria-selected'] });
-      });
-    });
-
-    /* Also observe future tabs added dynamically */
-    var tabContainerObserver = new MutationObserver(function (mutations) {
-      mutations.forEach(function (m) {
-        m.addedNodes.forEach(function (node) {
-          if (node.classList && node.classList.contains('tab')) {
-            switchObserver.observe(node, { attributes: true, attributeFilter: ['aria-selected'] });
-          }
-        });
-      });
-    });
-
-    waitForElements('.tabs-container', function (containers) {
-      containers.forEach(function (c) {
-        tabContainerObserver.observe(c, { childList: true });
-      });
-    });
-  }
-
-  /* ═══════════════════════════════════════════════════════════════════════
-     §3  Spark particle effect on click in editor
+     §2  Spark particle effect on click in editor
      ═══════════════════════════════════════════════════════════════════════ */
   function createSpark(originX, originY) {
+    var cfg = getSparkConfig();
+    if (!cfg) return;
+
     var canvas = document.createElement('canvas');
     var ctx    = canvas.getContext('2d');
-    var SIZE   = 180;
+    var SIZE   = 96;
     canvas.width  = SIZE;
     canvas.height = SIZE;
     canvas.style.cssText = [
@@ -297,10 +223,7 @@
     ].join(';');
     document.body.appendChild(canvas);
 
-    var cfg = getSparkConfig();
-    if (!cfg) return;
-
-    var count = cfg.count + Math.floor(Math.random() * 5);
+    var count = Math.min(cfg.count, 8);
     var particles = [];
     for (var i = 0; i < count; i++) {
       var angle = Math.random() * Math.PI * 2;
@@ -313,9 +236,8 @@
         alpha:  1,
         radius: cfg.shape === 'glow' ? (2 + Math.random() * 3) : (1.5 + Math.random() * 2.2),
         color:  cfg.colors[Math.floor(Math.random() * cfg.colors.length)],
-        decay:  cfg.decay + Math.random() * 0.02,
+        decay:  Math.max(cfg.decay + Math.random() * 0.02, 0.22),
         shape:  cfg.shape,
-        blur:   cfg.blur,
         rot:    Math.random() * Math.PI,
         vRot:   (Math.random() - 0.5) * 0.1,
       });
@@ -336,21 +258,18 @@
         p.alpha  = Math.max(0, p.alpha - p.decay);
         p.rot   += p.vRot;
 
-        ctx.save();
-        ctx.globalAlpha  = p.alpha;
-        ctx.shadowBlur   = p.blur;
-        ctx.shadowColor  = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
 
         if (p.shape === 'star') {
           drawStar(ctx, p.x, p.y, 4, p.radius * 2, p.radius * 0.8, p.color);
         } else {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
           ctx.fill();
         }
 
-        ctx.restore();
+        ctx.globalAlpha = 1;
       }
       if (alive) {
         rafId = requestAnimationFrame(draw);
@@ -363,7 +282,11 @@
   }
 
   function initSparkEffect() {
+    var lastSparkAt = 0;
     document.addEventListener('mousedown', function (e) {
+      var now = performance.now();
+      if (now - lastSparkAt < 100) return;
+      lastSparkAt = now;
       var target = e.target;
       if (!target) return;
       var el = target.nodeType === 1 ? target : target.parentElement;
@@ -393,6 +316,118 @@
       if (!inEditor) return;
       createSpark(e.clientX, e.clientY);
     }, { passive: true, capture: true });
+  }
+
+  function initWorkbenchEffects(settings) {
+    if (settings.enableCyberScanlines !== true &&
+        settings.neonGlow !== true &&
+        settings.enableMatrixDigitalRain !== true &&
+        settings.enableTypeToSpark !== true) return;
+    var matrixStates = new Map();
+
+    function stopMatrix(editor) {
+      var state = matrixStates.get(editor);
+      if (!state) return;
+      clearInterval(state.timer);
+      state.canvas.remove();
+      matrixStates.delete(editor);
+    }
+
+    function startMatrix(editor) {
+      if (matrixStates.has(editor)) return;
+      var canvas = document.createElement('canvas');
+      canvas.className = 'kali-matrix-rain';
+      editor.appendChild(canvas);
+      var ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) {
+        canvas.remove();
+        return;
+      }
+
+      var drops = [];
+      var width = 0;
+      var height = 0;
+      function draw() {
+        if (document.hidden || !editor.isConnected) return;
+        var rect = editor.getBoundingClientRect();
+        var nextWidth = Math.max(1, Math.floor(rect.width / 2));
+        var nextHeight = Math.max(1, Math.floor(rect.height / 2));
+        if (nextWidth !== width || nextHeight !== height) {
+          width = nextWidth;
+          height = nextHeight;
+          canvas.width = width;
+          canvas.height = height;
+          drops = Array.from({ length: Math.ceil(width / 10) }, function () {
+            return Math.random() * height;
+          });
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.font = '9px monospace';
+        for (var column = 0; column < drops.length; column++) {
+          var x = column * 10;
+          for (var tail = 0; tail < 4; tail++) {
+            var y = (drops[column] - tail * 10 + height) % height;
+            ctx.globalAlpha = 0.26 - tail * 0.05;
+            ctx.fillStyle = tail === 0 ? '#c8ffd2' : '#42ff72';
+            ctx.fillText(String.fromCharCode(0x30a0 + Math.floor(Math.random() * 96)), x, y);
+          }
+          drops[column] += 2;
+          if (drops[column] > height + 40) drops[column] = 0;
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      var timer = setInterval(draw, 120);
+      matrixStates.set(editor, { canvas: canvas, timer: timer });
+      draw();
+    }
+
+    function configureEditor(editor) {
+      editor.classList.toggle('kali-cyber-scanlines', settings.enableCyberScanlines === true);
+      editor.classList.toggle('kali-neon-glow', settings.neonGlow === true);
+      if (settings.enableMatrixDigitalRain === true) startMatrix(editor);
+      else stopMatrix(editor);
+    }
+
+    function visitEditors(node, callback) {
+      if (!node || node.nodeType !== 1) return;
+      if (node.matches && node.matches('.monaco-editor')) callback(node);
+      if (node.querySelectorAll) node.querySelectorAll('.monaco-editor').forEach(callback);
+    }
+
+    document.querySelectorAll('.monaco-editor').forEach(configureEditor);
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        mutation.addedNodes.forEach(function (node) {
+          visitEditors(node, configureEditor);
+        });
+        mutation.removedNodes.forEach(function (node) {
+          visitEditors(node, stopMatrix);
+        });
+      });
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+
+    if (settings.enableTypeToSpark === true) {
+      var lastTypeSparkAt = 0;
+      document.addEventListener('beforeinput', function (event) {
+        if (event.inputType !== 'insertText' && event.inputType !== 'insertCompositionText') return;
+        if (typeof event.data !== 'string' || event.data.length === 0) return;
+        var now = performance.now();
+        if (now - lastTypeSparkAt < 100) return;
+        var target = event.target;
+        var editor = target && target.closest ? target.closest('.monaco-editor') : null;
+        if (!editor) return;
+        var cursor = editor.querySelector('.cursors-layer .cursor:not(.secondary-cursor)') ||
+          editor.querySelector('.cursors-layer .cursor');
+        if (!cursor) return;
+        var rect = cursor.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+        lastTypeSparkAt = now;
+        createSpark(rect.left, rect.top + rect.height / 2);
+      }, true);
+    }
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -462,8 +497,8 @@
     var enableFolders = settings.enableFolders     !== false && settings.enableFolderAnimations !== false;
 
     if (enableAll && enableTabs)    initTabsHandler();
-    if (enableAll)                  initEditorSwitchAnimation();
     if (enableAll && enableSpark)   initSparkEffect();
+    if (enableAll)                  initWorkbenchEffects(settings);
     initFindWidgetHandler();
     if (enableAll && enableFolders) initFolderObserver();
   }
