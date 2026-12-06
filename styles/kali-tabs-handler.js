@@ -236,7 +236,7 @@
         alpha:  1,
         radius: cfg.shape === 'glow' ? (2 + Math.random() * 3) : (1.5 + Math.random() * 2.2),
         color:  cfg.colors[Math.floor(Math.random() * cfg.colors.length)],
-        decay:  Math.max(cfg.decay + Math.random() * 0.02, 0.22),
+        decay:  Math.max(cfg.decay + Math.random() * 0.02, 0.08),
         shape:  cfg.shape,
         rot:    Math.random() * Math.PI,
         vRot:   (Math.random() - 0.5) * 0.1,
@@ -378,7 +378,10 @@
         ctx.globalAlpha = 1;
       }
 
-      var timer = setInterval(draw, 120);
+      var speed = Number.isFinite(settings.matrixDigitalRainSpeed)
+        ? Math.min(60, Math.max(15, settings.matrixDigitalRainSpeed))
+        : 35;
+      var timer = setInterval(draw, Math.round(4200 / speed));
       matrixStates.set(editor, { canvas: canvas, timer: timer });
       draw();
     }

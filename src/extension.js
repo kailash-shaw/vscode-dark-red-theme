@@ -69,6 +69,12 @@ function getEnumSetting(config, key, values, fallback) {
   return values.includes(value) ? value : fallback;
 }
 
+function getNumberSetting(config, key, min, max, fallback) {
+  const value = config.get(key, fallback);
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
 /**
  * Verifies if Custom CSS and JS Loader is installed, prompting to install if missing
  * Modeled on VSCode-Animations InstallationManager.verifyInstallMethod
@@ -227,6 +233,9 @@ async function applyKaliSettings(context) {
   const enableCyberScanlines = enableAll && cfg.get('enableCyberScanlines', true);
   const enableMatrixDigitalRain = enableAll && cfg.get('enableMatrixDigitalRain', true);
   const enableTypeToSpark = enableAll && cfg.get('enableTypeToSpark', true);
+  const neonGlowIntensity = getNumberSetting(cfg, 'neonGlowIntensity', 0.2, 1.5, 1);
+  const cyberScanlinesOpacity = getNumberSetting(cfg, 'cyberScanlinesOpacity', 0, 1, 0.75);
+  const matrixDigitalRainSpeed = getNumberSetting(cfg, 'matrixDigitalRainSpeed', 15, 60, 35);
   const tabEffect = getEnumSetting(cfg, 'tabAnimationEffect',
     ['macos-maximize', 'slide-smooth', 'elastic-pop', 'fade-clean', 'none'], 'macos-maximize');
   const listEffect = getEnumSetting(cfg, 'listAnimationEffect',
@@ -297,16 +306,18 @@ async function applyKaliSettings(context) {
       '  inset: 0;',
       '  z-index: 20;',
       '  pointer-events: none;',
-      '  background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(255, 35, 75, 0.18) 4px);',
+      '  background: repeating-linear-gradient(to bottom, rgba(255, 112, 142, 0.045) 0, rgba(255, 112, 142, 0.045) 1px, transparent 1px, transparent 6px);',
+      `  opacity: ${cyberScanlinesOpacity};`,
+      '  mix-blend-mode: screen;',
       '}',
     ].join('\n') : '',
     enableNeonGlow ? [
       '@keyframes kali-editor-neon-pulse {',
-      '  0%, 100% { filter: drop-shadow(0 0 2px var(--kali-accent)); }',
-      '  50% { filter: drop-shadow(0 0 7px var(--kali-accent)); }',
+      `  0%, 100% { filter: drop-shadow(0 0 ${2 * neonGlowIntensity}px var(--kali-accent)); }`,
+      `  50% { filter: drop-shadow(0 0 ${7 * neonGlowIntensity}px var(--kali-accent)); }`,
       '}',
       '.monaco-editor.kali-neon-glow .cursors-layer .cursor {',
-      '  box-shadow: 0 0 5px var(--kali-accent), 0 0 12px color-mix(in srgb, var(--kali-accent) 60%, transparent);',
+      `  box-shadow: 0 0 ${5 * neonGlowIntensity}px var(--kali-accent), 0 0 ${12 * neonGlowIntensity}px color-mix(in srgb, var(--kali-accent) 60%, transparent);`,
       '  animation: kali-editor-neon-pulse 1.6s ease-in-out infinite;',
       '}',
     ].join('\n') : '',
@@ -410,6 +421,7 @@ async function applyKaliSettings(context) {
     `  enableAccordionAnimations:${enableAll && enableAccordion && chosenAccordionAnim !== 'none'},`,
     `  enableCyberScanlines:     ${enableCyberScanlines},`,
     `  enableMatrixDigitalRain:  ${enableMatrixDigitalRain},`,
+    `  matrixDigitalRainSpeed:  ${matrixDigitalRainSpeed},`,
     `  enableTypeToSpark:        ${enableTypeToSpark},`,
     `  neonGlow:                 ${enableNeonGlow},`,
     `  tabAnimationEffect:       '${tabEffect}',`,
@@ -600,6 +612,40 @@ async function uninstallFullAnimations(context) {
 }
 
 /**
+ * Sends the current extension settings to the Animation Studio webview.
+ */
+function postShowcaseSettings() {
+  if (!currentShowcasePanel) return;
+  const kaliCfg = vscode.workspace.getConfiguration('kaliTheme');
+  currentShowcasePanel.webview.postMessage({
+    type: 'initSettings',
+    settings: {
+      accentColor:              kaliCfg.get('accentColor', '#ff828f'),
+      enableAnimations:         kaliCfg.get('enableAnimations', true),
+      enableBlurEffects:        kaliCfg.get('enableBlurEffects', false),
+      smoothCaret:              kaliCfg.get('smoothAnimations', true),
+      neonGlow:                 kaliCfg.get('neonGlow', true),
+      enableCyberScanlines:     kaliCfg.get('enableCyberScanlines', true),
+      enableMatrixDigitalRain:  kaliCfg.get('enableMatrixDigitalRain', true),
+      neonGlowIntensity:        kaliCfg.get('neonGlowIntensity', 1),
+      cyberScanlinesOpacity:    kaliCfg.get('cyberScanlinesOpacity', 0.75),
+      matrixDigitalRainSpeed:   kaliCfg.get('matrixDigitalRainSpeed', 35),
+      enableTypeToSpark:        kaliCfg.get('enableTypeToSpark', true),
+      enableSpark:              kaliCfg.get('enableSparkEffect', true),
+      enableTabs:               kaliCfg.get('enableTabAnimations', true),
+      enable3D:                 kaliCfg.get('enable3DFlipList', true),
+      enableFolderAnimations:   kaliCfg.get('enableFolderAnimations', true),
+      enableAccordionAnimations:kaliCfg.get('enableAccordionAnimations', true),
+      tabAnimationEffect:       kaliCfg.get('tabAnimationEffect', 'macos-maximize'),
+      listAnimationEffect:      kaliCfg.get('listAnimationEffect', 'fade-stagger'),
+      sparkEffectType:          kaliCfg.get('sparkEffectType', 'fire-crimson'),
+      folderAnimationEffect:    kaliCfg.get('folderAnimationEffect', 'macos-rotate-spring'),
+      accordionAnimationEffect: kaliCfg.get('accordionAnimationEffect', 'macos-spring-chevron')
+    }
+  });
+}
+
+/**
  * Opens or focuses the interactive Animation Showcase Webview
  * @param {vscode.ExtensionContext} context
  */
@@ -631,36 +677,6 @@ function openAnimationShowcase(context) {
   try {
     const htmlContent = fs.readFileSync(htmlPath, 'utf8');
     currentShowcasePanel.webview.html = htmlContent;
-
-    // Send current settings so UI controls reflect user's current configuration
-    setTimeout(() => {
-      if (currentShowcasePanel) {
-        const kaliCfg = vscode.workspace.getConfiguration('kaliTheme');
-        currentShowcasePanel.webview.postMessage({
-          type: 'initSettings',
-          settings: {
-            accentColor:              kaliCfg.get('accentColor', '#ff828f'),
-            enableAnimations:         kaliCfg.get('enableAnimations', true),
-            enableBlurEffects:        kaliCfg.get('enableBlurEffects', false),
-            smoothCaret:              kaliCfg.get('smoothAnimations', true),
-            neonGlow:                 kaliCfg.get('neonGlow', true),
-            enableCyberScanlines:     kaliCfg.get('enableCyberScanlines', true),
-            enableMatrixDigitalRain:  kaliCfg.get('enableMatrixDigitalRain', true),
-            enableTypeToSpark:        kaliCfg.get('enableTypeToSpark', true),
-            enableSpark:              kaliCfg.get('enableSparkEffect', true),
-            enableTabs:               kaliCfg.get('enableTabAnimations', true),
-            enable3D:                 kaliCfg.get('enable3DFlipList', true),
-            enableFolderAnimations:   kaliCfg.get('enableFolderAnimations', true),
-            enableAccordionAnimations:kaliCfg.get('enableAccordionAnimations', true),
-            tabAnimationEffect:       kaliCfg.get('tabAnimationEffect', 'macos-maximize'),
-            listAnimationEffect:      kaliCfg.get('listAnimationEffect', 'fade-stagger'),
-            sparkEffectType:          kaliCfg.get('sparkEffectType', 'fire-crimson'),
-            folderAnimationEffect:    kaliCfg.get('folderAnimationEffect', 'macos-rotate-spring'),
-            accordionAnimationEffect: kaliCfg.get('accordionAnimationEffect', 'macos-spring-chevron')
-          }
-        });
-      }
-    }, 200);
   } catch (err) {
     vscode.window.showErrorMessage('Could not load Showcase HTML: ' + err.message);
   }
@@ -669,6 +685,10 @@ function openAnimationShowcase(context) {
   currentShowcasePanel.webview.onDidReceiveMessage(
     async message => {
       switch (message.command) {
+        case 'ready':
+          postShowcaseSettings();
+          break;
+
         case 'installAnimations':
         case 'enableNeonGlow':
           await installFullAnimations(context);
@@ -736,6 +756,8 @@ function openAnimationShowcase(context) {
           try {
             const kaliCfg = vscode.workspace.getConfiguration('kaliTheme');
             const target = vscode.ConfigurationTarget.Global;
+            const smoothCaretChanged = message.smoothCaret !== undefined &&
+              kaliCfg.get('smoothAnimations') !== message.smoothCaret;
             const updates = [
               ['accentColor', message.accentColor],
               ['enableAnimations', message.enableAnimations],
@@ -744,6 +766,9 @@ function openAnimationShowcase(context) {
               ['neonGlow', message.neonGlow],
               ['enableCyberScanlines', message.enableCyberScanlines],
               ['enableMatrixDigitalRain', message.enableMatrixDigitalRain],
+              ['neonGlowIntensity', message.neonGlowIntensity],
+              ['cyberScanlinesOpacity', message.cyberScanlinesOpacity],
+              ['matrixDigitalRainSpeed', message.matrixDigitalRainSpeed],
               ['enableTypeToSpark', message.enableTypeToSpark],
               ['enableSparkEffect', message.enableSpark],
               ['enableTabAnimations', message.enableTabs],
@@ -757,9 +782,9 @@ function openAnimationShowcase(context) {
               ['accordionAnimationEffect', message.accordionAnimationEffect]
             ];
             await Promise.all(updates
-              .filter(([, value]) => value !== undefined)
+              .filter(([key, value]) => value !== undefined && kaliCfg.get(key) !== value)
               .map(([key, value]) => kaliCfg.update(key, value, target)));
-            if (message.smoothCaret !== undefined) {
+            if (smoothCaretChanged) {
               await applySmoothSettings(message.smoothCaret === true);
             }
             await applyKaliSettings(context);

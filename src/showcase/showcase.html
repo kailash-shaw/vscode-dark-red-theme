@@ -469,11 +469,14 @@
 				left: 0;
 				right: 0;
 				bottom: 0;
-				background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
-					linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
-				background-size: 100% 3px, 6px 100%;
+				background: repeating-linear-gradient(to bottom,
+						rgba(255, 112, 142, 0.045) 0,
+						rgba(255, 112, 142, 0.045) 1px,
+						transparent 1px,
+						transparent 6px);
 				pointer-events: none;
-				opacity: 0.75;
+				opacity: 0.65;
+				mix-blend-mode: screen;
 				z-index: 5;
 				display: block;
 			}
@@ -1459,9 +1462,10 @@
 					</div>
 					<p class="control-desc">Pulse a neon glow around the live editor caret and preview code.</p>
 					<div>
-						<label
-							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Glow
-							Intensity (Studio preview)</label>
+						<div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+							<label for="glow-slider" style="font-size:11px; color:var(--text-muted);">Glow intensity</label>
+							<output id="glow-slider-value" style="font-size:11px; color:var(--accent-bright);">1.0x</output>
+						</div>
 						<input type="range" id="glow-slider" class="range-input" min="0.2" max="1.5" step="0.1"
 							value="1.0">
 					</div>
@@ -1493,11 +1497,12 @@
 							<span class="slider"></span>
 						</label>
 					</div>
-					<p class="control-desc">Layer subtle retro-cybernetic scanlines over live editors and the preview.</p>
+					<p class="control-desc">Add a soft crimson CRT shimmer to live editors and the Studio preview.</p>
 					<div>
-						<label
-							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Scanline
-							Opacity (Studio preview)</label>
+						<div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+							<label for="scanlines-slider" style="font-size:11px; color:var(--text-muted);">Scanline opacity</label>
+							<output id="scanlines-slider-value" style="font-size:11px; color:var(--accent-bright);">75%</output>
+						</div>
 						<input type="range" id="scanlines-slider" class="range-input" min="0" max="1" step="0.05"
 							value="0.75">
 					</div>
@@ -1514,9 +1519,10 @@
 					</div>
 					<p class="control-desc">Show a low-rate Matrix code stream over live editors and the preview.</p>
 					<div>
-						<label
-							style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">Rain
-							Density / Speed (Studio preview)</label>
+						<div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+							<label for="matrix-speed-slider" style="font-size:11px; color:var(--text-muted);">Rain speed</label>
+							<output id="matrix-speed-slider-value" style="font-size:11px; color:var(--accent-bright);">35</output>
+						</div>
 						<input type="range" id="matrix-speed-slider" class="range-input" min="15" max="60" step="5"
 							value="35">
 					</div>
@@ -1535,8 +1541,8 @@
 				</div>
 			</div>
 			<p style="font-size:11px; color:var(--text-muted); margin:10px 0 0;">
-				Live editor effects require Custom CSS and JS Loader. Click Save Settings &amp; Apply, then reload the window.
-				Intensity sliders only affect this Studio preview.
+				Live editor effects require Custom CSS and JS Loader. Adjust these sliders for a preview, then click
+				Save Settings &amp; Apply and reload the window to use the values in your editors.
 			</p>
 
 			<!-- Custom Color Picker + Multiple Animation Options Settings Panel -->
@@ -1934,12 +1940,49 @@
 				// Controls
 				const toggleNeon = document.getElementById('toggle-neon');
 				const glowSlider = document.getElementById('glow-slider');
+				const glowSliderValue = document.getElementById('glow-slider-value');
 				const toggleSmoothCaret = document.getElementById('toggle-smooth-caret');
 				const toggleScanlines = document.getElementById('toggle-scanlines');
 				const scanlinesSlider = document.getElementById('scanlines-slider');
+				const scanlinesSliderValue = document.getElementById('scanlines-slider-value');
 				const toggleMatrix = document.getElementById('toggle-matrix');
 				const matrixSpeedSlider = document.getElementById('matrix-speed-slider');
+				const matrixSpeedSliderValue = document.getElementById('matrix-speed-slider-value');
 				const toggleTypeToSpark = document.getElementById('toggle-type-to-spark');
+				const savedStudioState = vscode ? vscode.getState() : undefined;
+
+				function restoreSlider(input, key) {
+					if (!input || !savedStudioState || typeof savedStudioState[key] !== 'number' ||
+						!Number.isFinite(savedStudioState[key])) return;
+					setSliderValue(input, savedStudioState[key]);
+				}
+
+				function setSliderValue(input, value) {
+					if (!input || typeof value !== 'number' || !Number.isFinite(value)) return;
+					const min = Number(input.min);
+					const max = Number(input.max);
+					input.value = String(Math.min(max, Math.max(min, value)));
+				}
+
+				function persistSlider(key, input) {
+					if (!vscode || !input) return;
+					vscode.setState({
+						...(vscode.getState() || {}),
+						[key]: Number(input.value)
+					});
+				}
+
+				function updateSliderReadouts() {
+					glowSliderValue.textContent = `${Number(glowSlider.value).toFixed(1)}x`;
+					scanlinesSliderValue.textContent = `${Math.round(Number(scanlinesSlider.value) * 100)}%`;
+					matrixSpeedSliderValue.textContent = String(Math.round(Number(matrixSpeedSlider.value)));
+				}
+
+				restoreSlider(glowSlider, 'glowIntensity');
+				restoreSlider(scanlinesSlider, 'scanlineOpacity');
+				restoreSlider(matrixSpeedSlider, 'matrixSpeed');
+				scanlinesLayer.style.opacity = scanlinesSlider.value;
+				updateSliderReadouts();
 
 				const btnApplySmooth = document.getElementById('btn-apply-smooth');
 				const btnCopyCss = document.getElementById('btn-copy-css');
@@ -1965,7 +2008,7 @@
 				let columns = Math.floor(mWidth / fontSize);
 				let drops = Array(columns).fill(1);
 				let matrixInterval = null;
-				let matrixSpeed = 35;
+				let matrixSpeed = Number(matrixSpeedSlider.value);
 				let particleFrame = 0;
 
 				function drawMatrix() {
@@ -1997,11 +2040,11 @@
 				}
 
 				function startMatrix(speed = matrixSpeed) {
-					matrixSpeed = speed;
+					matrixSpeed = Math.min(60, Math.max(15, Number(speed)));
 					if (matrixInterval) clearInterval(matrixInterval);
 					matrixInterval = null;
 					if (document.hidden || !toggleMatrix.checked) return;
-					matrixInterval = setInterval(drawMatrix, speed);
+					matrixInterval = setInterval(drawMatrix, Math.round(4200 / matrixSpeed));
 				}
 
 				function applyNeonGlow(enabled) {
@@ -2042,18 +2085,29 @@
 					}
 				}
 
-				function persistPreviewSettings() {
+				function applyGlowIntensity(intensity) {
+					const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-red').trim();
+					const match = /^#([0-9a-f]{6})$/i.exec(accent);
+					const hex = match ? match[1] : 'ec275f';
+					const red = parseInt(hex.slice(0, 2), 16);
+					const green = parseInt(hex.slice(2, 4), 16);
+					const blue = parseInt(hex.slice(4, 6), 16);
+					const regularAlpha = Math.min(1, 0.6 * intensity);
+					const strongAlpha = Math.min(1, 0.9 * intensity);
+					document.documentElement.style.setProperty('--accent-glow', `rgba(${red}, ${green}, ${blue}, ${regularAlpha})`);
+					document.documentElement.style.setProperty('--accent-glow-strong', `rgba(${red}, ${green}, ${blue}, ${strongAlpha})`);
+				}
+
+				function persistPreviewSetting(setting, enabled) {
 					if (!vscode) return;
 					vscode.postMessage({
 						command: 'updatePreviewSettings',
-						neonGlow: toggleNeon.checked,
-						enableCyberScanlines: toggleScanlines.checked,
-						enableMatrixDigitalRain: toggleMatrix.checked,
-						enableTypeToSpark: toggleTypeToSpark.checked
+						[setting]: enabled
 					});
 				}
 
-				startMatrix(35);
+				startMatrix(matrixSpeed);
+				applyGlowIntensity(Number(glowSlider.value));
 
 				window.addEventListener('resize', () => {
 					mWidth = matrixCanvas.width = window.innerWidth;
@@ -2271,7 +2325,7 @@
 				// ==========================================
 				toggleNeon.addEventListener('change', (e) => {
 					applyNeonGlow(e.target.checked);
-					persistPreviewSettings();
+					persistPreviewSetting('neonGlow', e.target.checked);
 					if (e.target.checked) {
 						showToast('Neon Syntax Bloom Enabled', '🔥');
 					} else {
@@ -2280,27 +2334,31 @@
 				});
 
 				glowSlider.addEventListener('input', (e) => {
-					const val = e.target.value;
-					document.documentElement.style.setProperty('--accent-glow', `rgba(236, 39, 95, ${0.6 * val})`);
-					document.documentElement.style.setProperty('--accent-glow-strong', `rgba(255, 51, 102, ${0.9 * val})`);
+					applyGlowIntensity(Number(e.target.value));
+					updateSliderReadouts();
+					persistSlider('glowIntensity', glowSlider);
 				});
 
 				toggleScanlines.addEventListener('change', (e) => {
 					applyScanlines(e.target.checked);
-					persistPreviewSettings();
+					persistPreviewSetting('enableCyberScanlines', e.target.checked);
 				});
 
 				scanlinesSlider.addEventListener('input', (e) => {
 					scanlinesLayer.style.opacity = e.target.value;
+					updateSliderReadouts();
+					persistSlider('scanlineOpacity', scanlinesSlider);
 				});
 
 				toggleMatrix.addEventListener('change', (e) => {
 					applyMatrix(e.target.checked);
-					persistPreviewSettings();
+					persistPreviewSetting('enableMatrixDigitalRain', e.target.checked);
 				});
 
 				matrixSpeedSlider.addEventListener('input', (e) => {
 					startMatrix(Number(e.target.value));
+					updateSliderReadouts();
+					persistSlider('matrixSpeed', matrixSpeedSlider);
 				});
 
 				toggleTypeToSpark.addEventListener('change', (e) => {
@@ -2310,7 +2368,7 @@
 						comboDisplay.textContent = '🔥 COMBO: 0';
 					}
 					typingFxStat.textContent = e.target.checked ? 'TYPE TO SPARK' : 'TYPE SPARK OFF';
-					persistPreviewSettings();
+					persistPreviewSetting('enableTypeToSpark', e.target.checked);
 				});
 
 				toggleSmoothCaret.addEventListener('change', (e) => {
@@ -2343,24 +2401,19 @@
 						if (pillLight) pillLight.classList.add('active');
 						document.documentElement.style.setProperty('--accent-red', '#f5445e');
 						document.documentElement.style.setProperty('--accent-bright', '#ff7c89');
-						document.documentElement.style.setProperty('--accent-glow', 'rgba(245, 68, 94, 0.65)');
-						document.documentElement.style.setProperty('--accent-glow-strong', 'rgba(255, 124, 137, 0.9)');
 						showToast('Switched to Kali Light Rose-Red Glow!', '🌸');
 					} else if (themeName === 'Kali Dark Default') {
 						if (pillDefault) pillDefault.classList.add('active');
 						document.documentElement.style.setProperty('--accent-red', '#e53935');
 						document.documentElement.style.setProperty('--accent-bright', '#ff5252');
-						document.documentElement.style.setProperty('--accent-glow', 'rgba(229, 57, 53, 0.65)');
-						document.documentElement.style.setProperty('--accent-glow-strong', 'rgba(255, 82, 82, 0.9)');
 						showToast('Switched to Kali Dark Default Ruby Glow!', '🔴');
 					} else {
 						if (pillDark) pillDark.classList.add('active');
 						document.documentElement.style.setProperty('--accent-red', '#ec275f');
 						document.documentElement.style.setProperty('--accent-bright', '#ff3366');
-						document.documentElement.style.setProperty('--accent-glow', 'rgba(236, 39, 95, 0.65)');
-						document.documentElement.style.setProperty('--accent-glow-strong', 'rgba(255, 51, 102, 0.9)');
 						showToast('Switched to Kali Dark Neon Red Glow!', '🛡️');
 					}
+					applyGlowIntensity(Number(glowSlider.value));
 
 					if (vscode) {
 						vscode.postMessage({ command: 'switchTheme', theme: themeName });
@@ -2553,6 +2606,13 @@
 						if (s.neonGlow !== undefined) toggleNeon.checked = s.neonGlow;
 						if (s.enableCyberScanlines !== undefined) toggleScanlines.checked = s.enableCyberScanlines;
 						if (s.enableMatrixDigitalRain !== undefined) toggleMatrix.checked = s.enableMatrixDigitalRain;
+						setSliderValue(glowSlider, s.neonGlowIntensity);
+						setSliderValue(scanlinesSlider, s.cyberScanlinesOpacity);
+						setSliderValue(matrixSpeedSlider, s.matrixDigitalRainSpeed);
+						applyGlowIntensity(Number(glowSlider.value));
+						scanlinesLayer.style.opacity = scanlinesSlider.value;
+						matrixSpeed = Number(matrixSpeedSlider.value);
+						updateSliderReadouts();
 						if (s.enableTypeToSpark !== undefined) toggleTypeToSpark.checked = s.enableTypeToSpark;
 						applyNeonGlow(toggleNeon.checked);
 						applyCaretPreview(toggleSmoothCaret.checked);
@@ -2566,6 +2626,7 @@
 						if (settingFolder && s.enableFolderAnimations !== undefined) settingFolder.checked = s.enableFolderAnimations;
 						if (settingAccordion && s.enableAccordionAnimations !== undefined) settingAccordion.checked = s.enableAccordionAnimations;
 						if (settingBlur && s.enableBlurEffects !== undefined) settingBlur.checked = s.enableBlurEffects;
+						if (btnSaveSettings && vscode) btnSaveSettings.disabled = false;
 					}
 				});
 
@@ -2577,6 +2638,7 @@
 				const accentPreview = document.getElementById('accent-preview');
 				const presetBtns = document.querySelectorAll('.preset-btn');
 				const btnSaveSettings = document.getElementById('btn-save-settings');
+				if (vscode && btnSaveSettings) btnSaveSettings.disabled = true;
 				const btnOpenSettings = document.getElementById('btn-open-settings');
 				const settingEnableAll = document.getElementById('setting-enable-all');
 				const settingSpark = document.getElementById('setting-spark');
@@ -2606,8 +2668,7 @@
 					// Update showcase UI accent vars live
 					document.documentElement.style.setProperty('--accent-red', color);
 					document.documentElement.style.setProperty('--accent-bright', color);
-					document.documentElement.style.setProperty('--accent-glow', `${color}99`);
-					document.documentElement.style.setProperty('--accent-glow-strong', `${color}dd`);
+					applyGlowIntensity(Number(glowSlider.value));
 				}
 
 				if (accentPicker) {
@@ -2856,6 +2917,9 @@
 								neonGlow: toggleNeon.checked,
 								enableCyberScanlines: toggleScanlines.checked,
 								enableMatrixDigitalRain: toggleMatrix.checked,
+								neonGlowIntensity: Number(glowSlider.value),
+								cyberScanlinesOpacity: Number(scanlinesSlider.value),
+								matrixDigitalRainSpeed: Number(matrixSpeedSlider.value),
 								enableTypeToSpark: toggleTypeToSpark.checked,
 								tabAnimationEffect: tabEffect,
 								listAnimationEffect: listEffect,
@@ -2879,6 +2943,8 @@
 						}
 					});
 				}
+
+				if (vscode) vscode.postMessage({ command: 'ready' });
 			</script>
 	</body>
 

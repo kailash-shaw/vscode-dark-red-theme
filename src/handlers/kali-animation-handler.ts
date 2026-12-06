@@ -154,7 +154,7 @@ function createSpark(originX: number, originY: number): void {
       alpha:  1,
       radius: 1 + Math.random() * 1.5,
       color:  SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
-      decay:  0.22 + Math.random() * 0.02,
+      decay:  0.08 + Math.random() * 0.01,
     };
   });
 
@@ -223,6 +223,7 @@ interface WorkbenchEffectsSettings {
   enableAnimations?: boolean;
   enableCyberScanlines?: boolean;
   enableMatrixDigitalRain?: boolean;
+  matrixDigitalRainSpeed?: number;
   enableTypeToSpark?: boolean;
   neonGlow?: boolean;
 }
@@ -286,7 +287,9 @@ function initWorkbenchEffects(settings: WorkbenchEffectsSettings): void {
       ctx.globalAlpha = 1;
     }
 
-    const timer = window.setInterval(draw, 120);
+    const speed = settings.matrixDigitalRainSpeed ?? 35;
+    const interval = Math.round(4200 / Math.min(60, Math.max(15, speed)));
+    const timer = window.setInterval(draw, interval);
     matrixStates.set(editor, { canvas, timer });
     draw();
   }

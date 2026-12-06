@@ -390,6 +390,9 @@ You can configure animations directly from the **VS Code Settings UI** (`Ctrl + 
 | `kaliTheme.neonGlow`                  | `boolean` | `true`                   | Toggle pulsing glow around the live editor caret and in the Studio preview.                         |
 | `kaliTheme.enableCyberScanlines`      | `boolean` | `true`                   | Toggle scanlines over live editors and in the Studio preview.                                       |
 | `kaliTheme.enableMatrixDigitalRain`   | `boolean` | `true`                   | Toggle low-rate Matrix rain over live editors and in the Studio preview.                            |
+| `kaliTheme.neonGlowIntensity`         | `number`  | `1`                      | Set pulsing neon glow intensity (`0.2`–`1.5`) in the editor and Studio.                             |
+| `kaliTheme.cyberScanlinesOpacity`     | `number`  | `0.75`                   | Set Cyber Scanlines opacity (`0`–`1`) in the editor and Studio.                                     |
+| `kaliTheme.matrixDigitalRainSpeed`   | `number`  | `35`                     | Set Matrix Rain speed (`15`–`60`) in the editor and Studio.                                         |
 | `kaliTheme.enableTypeToSpark`         | `boolean` | `true`                   | Toggle typing sparks in live editors and the Studio playground.                                    |
 
 ---

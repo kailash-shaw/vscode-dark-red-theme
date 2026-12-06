@@ -72,6 +72,27 @@
           "default": true,
           "markdownDescription": "Enable low-rate Matrix Digital Rain over live editors and in the Animation Studio preview."
         },
+        "kaliTheme.neonGlowIntensity": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.2,
+          "maximum": 1.5,
+          "markdownDescription": "Control the pulsing neon glow strength in the live editor and Animation Studio."
+        },
+        "kaliTheme.cyberScanlinesOpacity": {
+          "type": "number",
+          "default": 0.75,
+          "minimum": 0,
+          "maximum": 1,
+          "markdownDescription": "Control Cyber Scanlines opacity in the live editor and Animation Studio."
+        },
+        "kaliTheme.matrixDigitalRainSpeed": {
+          "type": "number",
+          "default": 35,
+          "minimum": 15,
+          "maximum": 60,
+          "markdownDescription": "Control Matrix Digital Rain speed in the live editor and Animation Studio."
+        },
         "kaliTheme.enableTypeToSpark": {
           "type": "boolean",
           "default": true,
